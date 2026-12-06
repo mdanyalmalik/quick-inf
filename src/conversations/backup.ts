@@ -1,4 +1,4 @@
-// Chat backup files: every chat and message (and image tab, with its picture) in one JSON
+// Chat backup files: every chat and message (and image tab, with its picture, and transcript) in one JSON
 // file the user saves, and restoring from one. Browsers may clear site data (or the user may), and chats
 // can't be downloaded again the way models can, so this is how they're kept safe.
 //
@@ -7,14 +7,15 @@
 
 import { dbImportChats, dbReadChats } from 'qi-runtime/store/db';
 import { readImageRecord, writeImageRecord, type ImageRow } from '../store/image-records';
+import { readTranscriptRecord, writeTranscriptRecord } from '../store/transcript-records';
 import { markBackedUp, markChatsChanged } from './backup-status';
 import type { MessageRecord, SessionRecord } from './records';
 import { sessionStore } from './session-store';
 import { broadcast } from './sync';
 
 export const BACKUP_FORMAT = 'quick-inference-chats';
-/** 2 added `images` (2026-10-12). */
-export const BACKUP_VERSION = 2;
+/** 2 added `images` (2026-10-12), 3 `transcripts` (2026-12-06). */
+export const BACKUP_VERSION = 3;
 
 /** An image tab's generation record and, for a model's picture, the PNG (base64). */
 export interface BackupImage {
@@ -31,6 +32,14 @@ export interface ChatBackup {
   sessions: SessionRecord[];
   messages: MessageRecord[];
   images: BackupImage[];
+  /** Speech-to-text tabs' transcripts (from version 3). */
+  transcripts?: BackupTranscript[];
+}
+
+/** A speech-to-text tab's transcript record (text only). */
+export interface BackupTranscript {
+  sessionId: string;
+  record: Record<string, unknown>;
 }
 
 export class BackupError extends Error {}
@@ -48,7 +57,12 @@ export async function createBackup(now = Date.now()): Promise<ChatBackup> {
       row ? { sessionId: s.id, record, generationId: row.generationId, png: await toBase64(row.png) } : { sessionId: s.id, record },
     );
   }
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, sessions, messages, images };
+  const transcripts: BackupTranscript[] = [];
+  for (const s of sessions) {
+    const record = readTranscriptRecord(s.id);
+    if (isObject(record)) transcripts.push({ sessionId: s.id, record });
+  }
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now, sessions, messages, images, transcripts };
 }
 
 export function backupFileName(at: number): string {
@@ -100,7 +114,11 @@ export function parseBackup(text: string): ChatBackup {
   if (!images || (Array.isArray(data.images) && images.length !== data.images.length)) {
     throw new BackupError('This backup file is damaged (some images are incomplete).');
   }
-  return { format: BACKUP_FORMAT, version: data.version, exportedAt: Number(data.exportedAt) || 0, sessions, messages, images };
+  const transcripts = data.transcripts === undefined ? [] : Array.isArray(data.transcripts) ? data.transcripts.filter(isBackupTranscript) : null;
+  if (!transcripts || (Array.isArray(data.transcripts) && transcripts.length !== data.transcripts.length)) {
+    throw new BackupError('This backup file is damaged (some transcripts are incomplete).');
+  }
+  return { format: BACKUP_FORMAT, version: data.version, exportedAt: Number(data.exportedAt) || 0, sessions, messages, images, transcripts };
 }
 
 export interface RestorePlan {
@@ -110,6 +128,8 @@ export interface RestorePlan {
   images: ImageRow[];
   /** Image tabs' generation records, saved outside IndexedDB. */
   imageRecords: { sessionId: string; record: Record<string, unknown> }[];
+  /** Transcripts of the speech-to-text tabs added (saved outside IndexedDB). */
+  transcriptRecords: BackupTranscript[];
   /** Chats in the file that this browser already has. */
   skipped: number;
 }
@@ -133,6 +153,7 @@ export function planRestore(backup: ChatBackup, existingIds: Set<string>): Resto
       i.png && i.generationId ? [{ sessionId: i.sessionId, generationId: i.generationId, png: fromBase64(i.png) }] : [],
     ),
     imageRecords: images.map(({ sessionId, record }) => ({ sessionId, record })),
+    transcriptRecords: (backup.transcripts ?? []).filter((t) => adding.has(t.sessionId)),
     skipped: backup.sessions.length - sessions.length,
   };
 }
@@ -145,7 +166,8 @@ export interface RestoreResult {
 /** Restores chats from a backup file's text (see the top of this file). */
 export async function restoreBackup(text: string): Promise<RestoreResult> {
   const backup = parseBackup(text);
-  const { sessions, imageRecords, skipped, hadChats } = await dbImportChats((existingIds) => planRestore(backup, existingIds));
+  const { sessions, imageRecords, transcriptRecords, skipped, hadChats } = await dbImportChats((existingIds) => planRestore(backup, existingIds));
+  for (const { sessionId, record } of transcriptRecords) writeTranscriptRecord(sessionId, record);
   for (const { sessionId, record } of imageRecords) {
     try {
       writeImageRecord(sessionId, record);
@@ -182,6 +204,10 @@ function isBackupImage(value: unknown): value is BackupImage {
     isObject(value.record) &&
     (value.png === undefined || (typeof value.png === 'string' && typeof value.generationId === 'string'))
   );
+}
+
+function isBackupTranscript(value: unknown): value is BackupTranscript {
+  return isObject(value) && typeof value.sessionId === 'string' && isObject(value.record);
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

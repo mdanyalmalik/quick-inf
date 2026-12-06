@@ -15,11 +15,12 @@ const message = (id: string, sessionId: string, seq: number, extra: Partial<Mess
 });
 const backup = (sessions: SessionRecord[], messages: MessageRecord[], images: ChatBackup['images'] = []): ChatBackup => ({
   format: BACKUP_FORMAT,
-  version: 2,
+  version: 3,
   exportedAt: 100,
   sessions,
   messages,
   images,
+  transcripts: [],
 });
 
 describe('parseBackup', () => {
@@ -31,7 +32,7 @@ describe('parseBackup', () => {
   it.each([
     ['not JSON', 'hello', 'isn’t valid JSON'],
     ['another JSON file', '{"name":"x"}', 'isn’t a Quick Inference chat backup'],
-    ['a newer format version', JSON.stringify({ ...backup([], []), version: 3 }), 'newer version'],
+    ['a newer format version', JSON.stringify({ ...backup([], []), version: 4 }), 'newer version'],
     ['an incomplete image', JSON.stringify(backup([session('a')], [], [{ sessionId: 'a' } as ChatBackup['images'][number]])), 'damaged'],
     ['a missing chat list', JSON.stringify({ format: BACKUP_FORMAT, version: 1 }), 'damaged'],
     ['an incomplete chat', JSON.stringify(backup([{ id: 'a' } as SessionRecord], [])), 'damaged'],
@@ -70,7 +71,7 @@ describe('planRestore', () => {
 
   it('adds nothing when every chat is already here', () => {
     const plan = planRestore(file, new Set(['a', 'b', 'other']));
-    expect(plan).toEqual({ sessions: [], messages: [], images: [], imageRecords: [], skipped: 2 });
+    expect(plan).toEqual({ sessions: [], messages: [], images: [], imageRecords: [], transcriptRecords: [], skipped: 2 });
   });
 
   it('restores an image tab’s record and picture with its session', async () => {
@@ -88,6 +89,15 @@ describe('planRestore', () => {
     expect(plan.images).toHaveLength(1);
     expect(plan.images[0]).toMatchObject({ sessionId: 'a', generationId: 'g1' });
     expect([...new Uint8Array(await plan.images[0]!.png.arrayBuffer())]).toEqual([137, 80, 78, 71]);
+  });
+
+  it('restores a transcript with its session (and reads backups without transcripts)', () => {
+    const record = { segments: ['Hello there.'], language: 'auto', updatedAt: 5 };
+    const withTranscripts = { ...backup([session('a'), session('b')], []), transcripts: [{ sessionId: 'a', record }, { sessionId: 'b', record }] };
+    const plan = planRestore(parseBackup(JSON.stringify(withTranscripts)), new Set(['b']));
+    expect(plan.transcriptRecords).toEqual([{ sessionId: 'a', record }]);
+    const { transcripts: _, ...older } = { ...backup([session('a')], []), version: 2 };
+    expect(parseBackup(JSON.stringify(older)).transcripts).toEqual([]);
   });
 
   it('marks a reply that was still being written as interrupted', () => {
