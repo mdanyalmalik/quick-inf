@@ -2,6 +2,14 @@
   "installCommand": "npm ci",
   "rewrites": [
     {
+      "source": "/runtime",
+      "destination": "/runtime.html"
+    },
+    {
+      "source": "/runtime/",
+      "destination": "/runtime.html"
+    },
+    {
       "source": "/:model",
       "destination": "/index.html"
     },

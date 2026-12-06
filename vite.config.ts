@@ -151,4 +151,6 @@ export default defineConfig({
     fs: { allow: [searchForWorkspaceRoot(process.cwd())] },
   },
   preview: { headers: ISOLATION_HEADERS },
+  // The app, and the runtime's static page (/runtime, see vercel.json).
+  build: { rolldownOptions: { input: { main: resolve(import.meta.dirname, 'index.html'), runtime: resolve(import.meta.dirname, 'runtime.html') } } },
 });

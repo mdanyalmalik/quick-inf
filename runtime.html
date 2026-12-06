@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>qi-runtime: run LLMs, Whisper, TTS and image models in the browser with WebGPU</title>
+    <meta
+      name="description"
+      content="qi-runtime is a TypeScript library for in-browser AI inference on WebGPU (or the CPU): chat LLMs, Whisper and other speech recognition, text to speech and Stable Diffusion-style image models, with verified downloads, offline storage, cancellation and crash recovery. No server, no bundler required."
+    />
+    <meta
+      name="keywords"
+      content="browser inference, WebGPU inference library, run LLM in browser, in-browser AI, client-side machine learning, ONNX Runtime Web, Whisper in the browser, speech recognition JavaScript, text to speech browser, Stable Diffusion WebGPU, transformers.js alternative, WebLLM alternative, local AI, on-device inference, Chrome extension AI, offline AI web app"
+    />
+    <meta name="author" content="Danyal Malik" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <link rel="canonical" href="https://quickinf.com/runtime" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
+    <meta name="theme-color" content="#0d110e" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Quick Inference" />
+    <meta property="og:title" content="qi-runtime: AI inference in the browser with WebGPU" />
+    <meta
+      property="og:description"
+      content="Run chat, speech recognition, text to speech and image models in web pages and browser extensions. Downloads once, runs offline, recovers from GPU and worker crashes. Built to be extended by developers and coding agents."
+    />
+    <meta property="og:url" content="https://quickinf.com/runtime" />
+    <meta property="og:image" content="https://quickinf.com/apple-touch-icon.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="qi-runtime: AI inference in the browser with WebGPU" />
+    <meta
+      name="twitter:description"
+      content="Chat LLMs, Whisper, TTS and image models in the browser. Verified downloads, offline storage, cancellation, crash recovery. One npm package, no bundler needed."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://quickinf.com/runtime#software",
+            "name": "qi-runtime",
+            "alternateName": ["Quick Inference runtime", "QuickInf runtime"],
+            "description": "A TypeScript library for running AI models in web browsers and browser extensions on WebGPU or the CPU: chat language models, speech recognition (Whisper, Moonshine, Parakeet, Qwen3-ASR), text to speech and image generation, with SHA-256-verified resumable downloads, origin-private storage, a worker with cancellation and crash recovery, and its own ONNX Runtime Web build with faster WebGPU kernels.",
+            "url": "https://quickinf.com/runtime",
+            "codeRepository": "https://github.com/mdanyalmalik/qi-runtime",
+            "programmingLanguage": ["TypeScript", "JavaScript"],
+            "runtimePlatform": ["Web browser", "WebGPU", "WebAssembly", "Chrome extension (Manifest V3)"],
+            "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+            "isAccessibleForFree": true,
+            "author": { "@type": "Person", "name": "Danyal Malik", "url": "https://danyalmalik.net" },
+            "keywords": "browser inference, WebGPU, in-browser LLM, ONNX Runtime Web, Whisper, speech recognition, text to speech, image generation, on-device AI, offline AI",
+            "isPartOf": { "@type": "WebSite", "name": "Quick Inference", "url": "https://quickinf.com/" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Quick Inference",
+            "url": "https://quickinf.com/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Any (web browser with WebGPU, or the CPU)",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "A web app that runs AI models in the browser, built on qi-runtime."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I run an LLM in the browser?",
+                "acceptedAnswer": { "@type": "Answer", "text": "With qi-runtime: create a RuntimeClient, call client.load('qwen3-0.6b') (or any built-in chat model id), then client.generate({ turns, options }, onText). The model downloads once, is verified by SHA-256, stored in the browser, and runs on WebGPU in a worker; without a usable GPU, small models run on the CPU." }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I run Whisper speech recognition in the browser?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Load a speech-recognition model such as whisper-tiny, whisper-large-v3-turbo, moonshine-streaming-tiny or parakeet-tdt-0.6b-v3 with client.load(id), then call client.transcribe({ audio, language }) with 16 kHz mono audio (decodeWav, toMono and resample are included). startMicrophone and LiveTranscriber give live transcription from a microphone." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it need a bundler or a server?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. The package is plain ES modules with its worker and ONNX Runtime's WebAssembly files beside them. Copy them with npx qi-runtime copy-assets and import index.js from any static page. It also works through Vite, webpack, esbuild or Rollup. Inference happens on the user's device; models download from Hugging Face." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use it in a Chrome extension?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Run the client in an extension page or offscreen document (not the service worker), copy the runtime's files into the extension, and allow WebAssembly with script-src 'self' 'wasm-unsafe-eval' in the extension's content security policy. The repository has a Manifest V3 example." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I add my own model?",
+                "acceptedAnswer": { "@type": "Answer", "text": "If its ONNX files follow an architecture the runtime already runs, it is configuration only: register a spec (repository, pinned commit, each file's size and SHA-256, settings) with new RuntimeClient({ models: [{ task, spec }] }). tools/scaffold/model-spec.mjs drafts the spec from a Hugging Face repository, and an invalid spec throws an error naming the bad field. New architectures and new kinds of request have recipes in docs/recipes." }
+              },
+              {
+                "@type": "Question",
+                "name": "How is qi-runtime different from Transformers.js?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Transformers.js covers many more tasks and models, runs in Node too, and is Apache 2.0-licensed. qi-runtime is narrower and goes further on running models reliably in the browser: pinned and SHA-256-verified resumable downloads, origin-private storage with cleanup, a worker with cancellation, a watchdog and automatic recovery from GPU loss and crashes, a curated catalogue of chat, speech and image models tuned for WebGPU, and its own ONNX Runtime build with faster WebGPU kernels." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is qi-runtime free for commercial use?",
+                "acceptedAnswer": { "@type": "Answer", "text": "It is source-available under the PolyForm Noncommercial License 1.0.0: free for personal, research, educational and other noncommercial use. Commercial use needs a separate licence from the author. Each model keeps its own licence." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which browsers does it support?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Browsers with WebGPU (Chrome, Edge and other Chromium browsers; Safari 26 and later) run models on the GPU. Without WebGPU, models small enough run on the CPU through WebAssembly. Cross-origin isolation (COOP and COEP headers) enables several CPU threads." }
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Quick Inference", "item": "https://quickinf.com/" },
+              { "@type": "ListItem", "position": 2, "name": "Runtime", "item": "https://quickinf.com/runtime" }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <script>
+      // The same theme as the app (src/ui/common/use-theme.ts): saved choice, else the OS setting.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('quick-inf:theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f8f6;
+        --surface: #ffffff;
+        --sidebar: #eaefeb;
+        --border: rgba(10, 40, 20, 0.1);
+        --text: #121a15;
+        --text-muted: #5b6a60;
+        --text-faint: #8b988f;
+        --accent: #0b8a3e;
+        --accent-text: #ffffff;
+        --accent-soft: rgba(11, 138, 62, 0.11);
+        --code-bg: #eef3ef;
+        --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #0d110e;
+        --surface: #141a16;
+        --sidebar: #080b09;
+        --border: rgba(57, 255, 120, 0.1);
+        --text: #dbe7de;
+        --text-muted: #8a9d90;
+        --text-faint: #5c6e62;
+        --accent: #39ff78;
+        --accent-text: #04140a;
+        --accent-soft: rgba(57, 255, 120, 0.12);
+        --code-bg: #0a0e0b;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      a {
+        color: var(--accent);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        background: var(--sidebar);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar__brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-weight: 700;
+      }
+      .bar__brand img {
+        width: 28px;
+        height: 28px;
+      }
+      .bar__brand small {
+        display: block;
+        font-weight: 400;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+      .bar nav {
+        margin-left: auto;
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+      }
+      .bar nav a {
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+      .bar nav a:hover {
+        color: var(--accent);
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 48px 20px 80px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-mono);
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 40px);
+        margin: 0 0 16px;
+      }
+      h1 .accent {
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 22px;
+        margin: 56px 0 12px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0 0 6px;
+      }
+      .lede {
+        font-size: 18px;
+        color: var(--text-muted);
+        max-width: 720px;
+        margin: 0 0 28px;
+      }
+      .muted {
+        color: var(--text-muted);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .button {
+        display: inline-block;
+        padding: 10px 18px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--accent);
+      }
+      .button--primary {
+        background: var(--accent);
+        color: var(--accent-text);
+      }
+      .button--ghost {
+        color: var(--accent);
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tags li {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        padding: 3px 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 18px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+      .card .stat {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        color: var(--accent);
+        margin: 0 0 4px;
+      }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        padding: 16px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+      }
+      p code,
+      li code,
+      td code {
+        background: var(--accent-soft);
+        padding: 1px 5px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin: 12px 0;
+        background: var(--surface);
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+      }
+      th {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        background: var(--sidebar);
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      details {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 12px 16px;
+        margin: 8px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 10px 0 0;
+        color: var(--text-muted);
+      }
+      .note {
+        border-left: 3px solid var(--accent);
+        background: var(--accent-soft);
+        padding: 12px 16px;
+        margin: 16px 0;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 24px 20px 40px;
+        text-align: center;
+        color: var(--text-faint);
+        font-size: 13px;
+      }
+      @media (max-width: 560px) {
+        .bar nav a.optional {
+          display: none;
+        }
+        main {
+          padding-top: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="bar__brand" href="/">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span>Quick Inference<small>runtime</small></span>
+      </a>
+      <nav aria-label="Main">
+        <a class="optional" href="#quick-start">Quick start</a>
+        <a class="optional" href="#agents">For agents</a>
+        <a href="/">App</a>
+        <a href="https://github.com/mdanyalmalik/qi-runtime">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Run AI models <span class="accent">in the browser</span>, on the user's GPU.</h1>
+      <p class="lede">
+        <strong>qi-runtime</strong> is a TypeScript library for in-browser inference. It runs chat LLMs, Whisper-class
+        speech recognition, text to speech and image generation on WebGPU, or on the CPU when there's no usable GPU. It
+        handles the hard parts: verified, resumable downloads, offline storage, a worker with cancellation, and recovery
+        from GPU and worker crashes. It's the engine behind <a href="/">Quick Inference</a>.
+      </p>
+      <div class="actions">
+        <a class="button button--primary" href="https://github.com/mdanyalmalik/qi-runtime">View on GitHub</a>
+        <a class="button button--ghost" href="/">Try it in Quick Inference</a>
+      </div>
+      <ul class="tags" aria-label="Topics">
+        <li>WebGPU</li>
+        <li>ONNX Runtime Web</li>
+        <li>LLM in the browser</li>
+        <li>Whisper</li>
+        <li>Text to speech</li>
+        <li>Image generation</li>
+        <li>Offline / on-device</li>
+        <li>Chrome extensions</li>
+        <li>TypeScript</li>
+      </ul>
+
+      <h2 id="why">Why qi-runtime</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>No server, no API bill</h3>
+          <p>Models run on the visitor's device. Prompts, audio and images never leave the browser after the model is downloaded.</p>
+        </div>
+        <div class="card">
+          <h3>Downloads you can trust</h3>
+          <p>Every file is pinned to a repository commit and checked by size and SHA-256. Interrupted downloads resume byte for byte; Android Chrome can keep downloading in the background.</p>
+        </div>
+        <div class="card">
+          <h3>Saved once, offline after</h3>
+          <p>Models live in the origin-private file system. A reload reads them from disk; old revisions are cleaned up automatically.</p>
+        </div>
+        <div class="card">
+          <h3>Survives real browsers</h3>
+          <p>Runs in a worker with cancellation, a watchdog, and automatic restart after GPU device loss, out-of-memory or a crashed worker.</p>
+        </div>
+        <div class="card">
+          <h3>Faster WebGPU kernels</h3>
+          <p>Ships its own build of ONNX Runtime Web 1.30 with faster 4-bit decoding, mixture-of-experts and GGUF-style kernels, plus speculative decoding and expert streaming for large models.</p>
+        </div>
+        <div class="card">
+          <h3>One package, any setup</h3>
+          <p>Plain ES modules with the worker and WebAssembly beside them: a static page, Vite, webpack, esbuild, or a Manifest V3 extension. Typed for TypeScript.</p>
+        </div>
+      </div>
+
+      <h2 id="models">Models included</h2>
+      <p class="muted">A curated, pinned catalogue, each model tested on WebGPU. Register your own on top (below).</p>
+      <div class="grid">
+        <div class="card">
+          <p class="stat">~80</p>
+          <h3>Chat LLMs</h3>
+          <p>Qwen3 and Qwen3.5, Llama 3.x, Gemma 3/3n/4, Phi-4-mini, SmolLM, LFM2, Granite, gpt-oss and more, 135M to 30B+ parameters.</p>
+        </div>
+        <div class="card">
+          <p class="stat">12</p>
+          <h3>Speech to text</h3>
+          <p>Whisper tiny to large-v3 and turbo, Moonshine Streaming, NVIDIA Parakeet TDT v3, Qwen3-ASR. Live microphone transcription included.</p>
+        </div>
+        <div class="card">
+          <p class="stat">~28</p>
+          <h3>Text to speech</h3>
+          <p>Kokoro, Kitten TTS, Supertonic, Chatterbox, Qwen3-TTS, CosyVoice and more, from 4 MB to billions of parameters.</p>
+        </div>
+        <div class="card">
+          <p class="stat">~24</p>
+          <h3>Image generation</h3>
+          <p>SDXS, Stable Diffusion 1.5 / Turbo / XL variants, FLUX.2 klein and others, on WebGPU.</p>
+        </div>
+      </div>
+
+      <h2 id="quick-start">Quick start</h2>
+      <p>
+        Build the package from the repository (<code>npm install &amp;&amp; npm run pack:tarball</code>), install the
+        tarball, and copy the runtime's files where your site serves static files:
+      </p>
+      <pre><code>npm install ./qi-runtime-0.0.0.tgz
+npx qi-runtime copy-assets public/qi-runtime</code></pre>
+      <p>Transcribe a WAV file with Whisper, entirely in the page:</p>
+      <pre><code>&lt;script type="module"&gt;
+  import { RuntimeClient, decodeWav, toMono, resample } from './qi-runtime/index.js';
+
+  const client = new RuntimeClient();
+  await client.load('whisper-tiny'); // downloads once, verified; later loads read from disk
+
+  const wav = decodeWav(await (await fetch('speech.wav')).arrayBuffer());
+  const audio = resample(toMono(wav.channels), wav.sampleRate); // 16 kHz mono
+  const { result, cancel } = client.transcribe({ audio, language: 'en' }, (soFar) =&gt; console.log(soFar));
+  console.log((await result).text);
+&lt;/script&gt;</code></pre>
+      <p>Chat with a local LLM, streaming the reply:</p>
+      <pre><code>import { RuntimeClient } from 'qi-runtime';
+
+const client = new RuntimeClient();
+await client.load('qwen3-0.6b');
+const reply = client.generate(
+  { turns: [{ role: 'user', content: 'Explain WebGPU in one sentence.' }],
+    options: { maxNewTokens: 128, temperature: 0.7, topP: 0.9, repetitionPenalty: 1.1, repetitionWindow: 64, contextTokens: 4096 } },
+  (text) =&gt; output.append(text),
+);
+await reply.result; // reply.cancel() stops it</code></pre>
+      <p>
+        Speech and images work the same way: <code>client.generateSpeech({ text, settings }, onAudio)</code> and
+        <code>client.generateImage({ prompt, settings }, onStep)</code>. All of them are
+        <code>client.run(task, request, onProgress)</code> underneath, and each returns <code>{ result, cancel }</code>.
+        <code>client.subscribe()</code> follows download and load progress.
+      </p>
+
+      <h2 id="own-models">Bring your own model, without forking</h2>
+      <p>
+        A model whose ONNX files follow an architecture the runtime already runs (another Whisper size, a fine-tune, a chat
+        model in the ONNX Runtime GenAI layout) is configuration only. Register a spec and the runtime downloads, verifies,
+        stores and runs it like a built-in model:
+      </p>
+      <pre><code>// node tools/scaffold/model-spec.mjs --like qwen2.5-0.5b-instruct --repo onnx-community/Qwen2.5-0.5B-Instruct --out spec.json
+const client = new RuntimeClient({ models: [await (await fetch('spec.json')).json()] });
+await client.load('qwen2.5-0.5b-instruct-onnx-community');</code></pre>
+      <p>
+        Specs are checked when registered. A mistake throws a <code>ModelSpecError</code> naming the field, such as
+        <code>spec.artifacts[0].graph.sizeBytes: expected an integer &gt; 0</code>, not a failed download later.
+      </p>
+
+      <h2 id="agents">Built for coding agents</h2>
+      <p>
+        qi-runtime is designed so that you or your coding agent can extend it safely. It comes with
+        <a href="https://github.com/mdanyalmalik/qi-runtime/blob/main/AGENTS.md">AGENTS.md</a> and
+        <a href="https://github.com/mdanyalmalik/qi-runtime/tree/main/docs/recipes">recipes</a> that say which kind of
+        change a model needs: configuration, a new task, a new pipeline, an export or a GPU kernel. Each recipe names the
+        files to touch and ends with a runnable browser check (<code>node tools/smoke.mjs</code>). Scaffolds draft model
+        specs from Hugging Face and stub out new tasks, pipelines and exporters.
+      </p>
+      <p>
+        We measured it. Fresh Claude Haiku agents did the same three tasks on this version and on the version before the
+        extensibility work, each in a clean checkout and judged by hidden acceptance checks. The tasks were: an app with a
+        built-in model, a new model of a known architecture, and a new library capability (batched speech).
+      </p>
+      <div class="grid">
+        <div class="card">
+          <p class="stat">−28%</p>
+          <h3>tokens, each version's own docs</h3>
+          <p>509k → 367k tokens across the three tasks.</p>
+        </div>
+        <div class="card">
+          <p class="stat">−30%</p>
+          <h3>tokens, identical guides</h3>
+          <p>490k → 343k with equally detailed instructions for both versions: the saving comes from the architecture, not just the docs.</p>
+        </div>
+        <div class="card">
+          <p class="stat">0</p>
+          <h3>runtime changes for a new model</h3>
+          <p>Before: agents added registration across 5–6 layers (135–198 lines). Now: a spec, registered by the app.</p>
+        </div>
+      </div>
+      <p class="muted">
+        One run per cell, so these are observations, not statistics. Same accuracy and speed before and after. Full records,
+        the frozen spec and the checks are in the repository's
+        <a href="https://github.com/mdanyalmalik/qi-runtime/blob/main/eval/results/SUMMARY.md">eval/</a> folder.
+      </p>
+
+      <h2 id="compare">qi-runtime and the alternatives</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>If you need…</th>
+              <th>qi-runtime</th>
+              <th>Transformers.js</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Many tasks (vision, embeddings, classification…), Node.js support</td>
+              <td>Focused on chat, speech recognition, text to speech and image generation in browsers</td>
+              <td>Broad: hundreds of architectures and tasks, browser and Node</td>
+            </tr>
+            <tr>
+              <td>Downloads that are pinned, verified and resumable</td>
+              <td>Built in: commit-pinned, SHA-256 checked, resumable, stored in OPFS with cleanup</td>
+              <td>Browser cache; pinning and checking are up to the app</td>
+            </tr>
+            <tr>
+              <td>A worker, cancellation and crash recovery</td>
+              <td>Built in: worker, cancel on every request, watchdog, restart after GPU loss or a crash</td>
+              <td>Up to the app (run it in your own worker)</td>
+            </tr>
+            <tr>
+              <td>Speech: Whisper, Parakeet, Moonshine; TTS: Kokoro, Qwen3-TTS…</td>
+              <td>12 speech-recognition and ~28 TTS models, tuned and checked against reference implementations</td>
+              <td>Whisper and several TTS models</td>
+            </tr>
+            <tr>
+              <td>Faster WebGPU kernels for 4-bit LLMs and mixtures of experts</td>
+              <td>Its own ONNX Runtime Web build</td>
+              <td>Upstream ONNX Runtime Web</td>
+            </tr>
+            <tr>
+              <td>Commercial use</td>
+              <td>Needs a licence (PolyForm Noncommercial)</td>
+              <td>Free (Apache 2.0)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        In our tests, a Whisper Tiny page reached the same word error rate with both libraries. With Transformers.js the
+        agent wrote the worker, cancellation and crash detection itself, and its model download was 154 MB against
+        qi-runtime's 60 MB.
+      </p>
+
+      <h2 id="licence">Licence</h2>
+      <div class="note">
+        qi-runtime is source-available under the
+        <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial License 1.0.0</a>: free
+        for personal, research, educational and other noncommercial use. Commercial use needs a separate licence. Ask the
+        author through <a href="https://danyalmalik.net">danyalmalik.net</a>. Models keep their own licences.
+      </div>
+
+      <h2 id="faq">FAQ</h2>
+      <details>
+        <summary>How do I run an LLM in the browser?</summary>
+        <p>
+          Create a <code>RuntimeClient</code>, call <code>client.load('qwen3-0.6b')</code> (or another chat model id), then
+          <code>client.generate({ turns, options }, onText)</code>. The model downloads once, is verified, stored, and runs on
+          WebGPU in a worker. Small models fall back to the CPU when there's no usable GPU.
+        </p>
+      </details>
+      <details>
+        <summary>How do I run Whisper in the browser?</summary>
+        <p>
+          <code>client.load('whisper-tiny')</code> (or <code>whisper-large-v3-turbo</code>, <code>moonshine-streaming-tiny</code>,
+          <code>parakeet-tdt-0.6b-v3</code>…), then <code>client.transcribe({ audio, language })</code> with 16 kHz mono audio.
+          <code>startMicrophone</code> and <code>LiveTranscriber</code> do live transcription.
+        </p>
+      </details>
+      <details>
+        <summary>Does it need a bundler or a backend?</summary>
+        <p>
+          Neither. Copy the files with <code>npx qi-runtime copy-assets</code> and import <code>index.js</code> from any
+          static page. Bundlers work too, and Vite users of the TypeScript source get a plugin (<code>qi-runtime/vite</code>).
+        </p>
+      </details>
+      <details>
+        <summary>Can I use it in a Chrome extension?</summary>
+        <p>
+          Yes. Run it from an extension page or offscreen document, include the runtime's files, and allow
+          <code>'wasm-unsafe-eval'</code> in the extension's content security policy. See
+          <a href="https://github.com/mdanyalmalik/qi-runtime/tree/main/examples/chrome-extension">the Manifest V3 example</a>.
+        </p>
+      </details>
+      <details>
+        <summary>Which browsers work?</summary>
+        <p>
+          Browsers with WebGPU run models on the GPU: Chrome, Edge and other Chromium browsers, and Safari 26+. Elsewhere,
+          small models run on the CPU through WebAssembly. Cross-origin isolation (COOP/COEP headers) enables several CPU
+          threads.
+        </p>
+      </details>
+      <details>
+        <summary>How much does the user download?</summary>
+        <p>
+          The model's files, once: from 4 MB (the smallest TTS) and 60 MB (Whisper Tiny) to several GB for large chat and
+          image models. <code>client.getStorage()</code> reports what's saved; <code>client.deleteModel(id)</code> frees it.
+        </p>
+      </details>
+      <details>
+        <summary>Can I keep my app's own data next to it?</summary>
+        <p>
+          Yes. The runtime only touches its own stores. <code>defineDatabase()</code> gives your app IndexedDB stores of its
+          own, in the runtime's database or a separate one.
+        </p>
+      </details>
+    </main>
+
+    <footer>
+      qi-runtime by <a href="https://danyalmalik.net">Danyal Malik</a> ·
+      <a href="https://github.com/mdanyalmalik/qi-runtime">github.com/mdanyalmalik/qi-runtime</a> ·
+      <a href="/">Quick Inference</a> · <a href="/llms.txt">llms.txt</a>
+    </footer>
+  </body>
+</html>

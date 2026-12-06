@@ -57,6 +57,8 @@ export function NoModelSelected({ onBack }: { onBack?: () => void }) {
         <a href="https://danyalmalik.net" target="_blank" rel="noopener noreferrer">
           Danyal Malik
         </a>
+        {' · '}
+        <a href="/runtime">The runtime: build your own in-browser AI</a>
       </p>
     </div>
   );
