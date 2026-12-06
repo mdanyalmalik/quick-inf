@@ -5,7 +5,8 @@
 import { fittedContext } from 'qi-runtime/recommend/memory-evidence';
 import { useSyncExternalStore } from 'react';
 import type { ModelSpec } from 'qi-runtime/catalogue/models';
-import { getRuntimeClient, type GenerationHandle } from 'qi-runtime/runtime/client';
+import type { GenerationHandle } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../../runtime-client';
 import { RuntimeError, type ChatTurn } from 'qi-runtime/runtime/contract';
 import { boundedHistory, CHARS_PER_TOKEN_BOUND } from '../../../conversations/context';
 import { historyText } from '../../../conversations/reasoning';

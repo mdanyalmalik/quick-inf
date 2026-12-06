@@ -84,6 +84,14 @@ const TEXT: Record<RuntimeErrorCode, ErrorText> = {
     title: 'Quick Inference has been updated',
     hint: 'Reload the page to use the new version. Your chats and downloaded models are kept.',
   },
+  'unknown-task': {
+    title: 'This model can’t do that',
+    hint: 'The runtime has no such request for the loaded model. Reload the page; if it happens again, it’s a bug.',
+  },
+  'invalid-model-spec': {
+    title: 'The model’s description is invalid',
+    hint: 'A model added to the app has a mistake in its description, named in the message.',
+  },
 };
 
 /** For codes this version doesn't know: ones saved by an older version (since removed) or in an imported backup. */

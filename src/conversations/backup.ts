@@ -5,7 +5,7 @@
 // Restoring adds the chats the file has and this browser doesn't (matched by id);
 // chats already here are left as they are, so restoring twice adds nothing.
 
-import { dbImportChats, dbReadChats } from 'qi-runtime/store/db';
+import { dbImportChats, dbReadChats } from '../store/app-db';
 import { readImageRecord, writeImageRecord, type ImageRow } from '../store/image-records';
 import { readTranscriptRecord, writeTranscriptRecord } from '../store/transcript-records';
 import { markBackedUp, markChatsChanged } from './backup-status';

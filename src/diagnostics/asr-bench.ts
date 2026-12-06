@@ -3,7 +3,7 @@
 // 'auto' detects). Results in window.__bench (bench.mjs --page asr-bench); asr_eval.py score turns them into a WER.
 
 import { findAsrModel } from 'qi-runtime/catalogue/asr-models';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../runtime-client';
 
 const params = new URLSearchParams(location.search);
 const modelId = params.get('model') ?? 'whisper-tiny';

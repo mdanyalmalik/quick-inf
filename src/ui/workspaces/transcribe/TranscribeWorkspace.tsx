@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { findAsrModel, type AsrModelSpec } from 'qi-runtime/catalogue/asr-models';
 import { LiveTranscriber, type LiveTranscript } from 'qi-runtime/runtime/asr/live-transcriber';
 import { startMicrophone, type Microphone } from 'qi-runtime/runtime/asr/microphone';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../../runtime-client';
 import { RuntimeError } from 'qi-runtime/runtime/contract';
 import { sessionStore } from '../../../conversations/session-store';
 import { BackIcon, DownloadIcon, MicIcon, StopIcon } from '../../common/icons';

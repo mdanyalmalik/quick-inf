@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../runtime-client';
 import type { RuntimeStatus, StorageReport } from 'qi-runtime/runtime/worker/protocol';
 
 export function useRuntimeStatus(): RuntimeStatus {

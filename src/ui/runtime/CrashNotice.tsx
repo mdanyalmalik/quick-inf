@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { modelName } from 'qi-runtime/catalogue/index';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../runtime-client';
 import type { Breadcrumb } from 'qi-runtime/runtime/breadcrumbs';
 import { formatBytes } from '../common/format';
 

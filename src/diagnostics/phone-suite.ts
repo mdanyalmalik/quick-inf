@@ -22,7 +22,7 @@
 
 import { catalogue, engineName, type EngineId, type ModelSpec } from 'qi-runtime/catalogue/models';
 import { recommendationStore } from 'qi-runtime/recommend/recommendation-store';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../runtime-client';
 import { RuntimeError, type ChatTurn, type GenerationOptions } from 'qi-runtime/runtime/contract';
 import { referenceFor } from './fixtures';
 // v15: models one at a time, deleted after their tests; storage wiped at the end; remote control.

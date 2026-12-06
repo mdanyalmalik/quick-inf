@@ -4,7 +4,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ImageSettings } from 'qi-runtime/catalogue/image-models';
-import { dbGet, dbPut } from 'qi-runtime/store/db';
+import { dbGet, dbPut } from '../../../store/app-db';
 import { imageRecordKey as key, readImageRecord, writeImageRecord, type ImageRow } from '../../../store/image-records';
 
 export interface Generation {

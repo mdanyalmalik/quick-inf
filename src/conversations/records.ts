@@ -1,4 +1,4 @@
-// Records stored in IndexedDB for conversations (schema v2, see src/store/db.ts).
+// Records stored in IndexedDB for conversations (see src/store/app-db.ts).
 
 import type { FinishReason, GenerationStats, RuntimeErrorCode } from 'qi-runtime/runtime/contract';
 

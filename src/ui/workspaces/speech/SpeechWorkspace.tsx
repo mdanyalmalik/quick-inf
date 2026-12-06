@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { findSpeechModel, type SpeechModelSpec, type SpeechSettings } from 'qi-runtime/catalogue/speech-models';
 import { sessionStore } from '../../../conversations/session-store';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../../runtime-client';
 import { RuntimeError } from 'qi-runtime/runtime/contract';
 import { BackIcon, DownloadIcon, SendIcon, StopIcon } from '../../common/icons';
 import { ModelLoadPanel, UnloadButton } from '../../models/ModelLoadPanel';
@@ -13,7 +13,7 @@ import { errorText } from '../../runtime/error-text';
 import { modelRuntimeState, useRuntimeStatus } from '../../runtime/use-runtime';
 import type { WorkspaceProps } from '../registry';
 import { speechStore, useClip, useClipUrl, type Clip } from './speech-store';
-import { encodeWav } from './wav';
+import { encodeWav } from 'qi-runtime/audio/wav';
 
 const TITLE_LENGTH = 48;
 const EXAMPLES = [

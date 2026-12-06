@@ -7,8 +7,8 @@
 // Results are exposed as `window.__bench`.
 
 import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
-import { encodeWav } from '../ui/workspaces/speech/wav';
+import { getRuntimeClient } from '../runtime-client';
+import { encodeWav } from 'qi-runtime/audio/wav';
 
 const params = new URLSearchParams(location.search);
 const modelId = params.get('model') ?? 'supertonic-3';

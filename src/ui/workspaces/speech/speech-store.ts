@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { SpeechSettings } from 'qi-runtime/catalogue/speech-models';
-import { dbGet, dbPut } from 'qi-runtime/store/db';
+import { dbGet, dbPut } from '../../../store/app-db';
 import { readSpeechRecord, speechRecordKey as key, writeSpeechRecord, type SpeechRow } from '../../../store/speech-records';
 
 export interface Clip {

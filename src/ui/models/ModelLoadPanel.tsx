@@ -4,7 +4,7 @@ import { artifactBytes, engineName, findModel } from 'qi-runtime/catalogue/model
 import { findImageModel, imageModelBytes, runsInApp } from 'qi-runtime/catalogue/image-models';
 import { findSpeechModel, speechModelBytes } from 'qi-runtime/catalogue/speech-models';
 import { asrModelBytes, findAsrModel } from 'qi-runtime/catalogue/asr-models';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../runtime-client';
 import type { LoadProgress } from 'qi-runtime/runtime/contract';
 import type { CheckResult } from 'qi-runtime/runtime/worker/protocol';
 import { formatBytes, formatMs, formatRemaining } from '../common/format';

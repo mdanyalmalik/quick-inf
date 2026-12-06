@@ -24,7 +24,7 @@ import {
 } from 'qi-runtime/catalogue/image-models';
 import { imageStore, useGeneration, useImageUrl, type Generation } from './image-store';
 import { recordImageSpeed } from 'qi-runtime/recommend/image-speed';
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../../../runtime-client';
 import { RuntimeError } from 'qi-runtime/runtime/contract';
 import { ModelLoadPanel, UnloadButton } from '../../models/ModelLoadPanel';
 import { errorText } from '../../runtime/error-text';

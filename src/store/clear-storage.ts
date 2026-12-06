@@ -1,6 +1,6 @@
 // "Clear storage" on the home page: delete every saved model, or everything this app stores in the browser.
 
-import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { getRuntimeClient } from '../runtime-client';
 
 /** Deletes every saved model's files (chats and settings stay). */
 export async function deleteAllModels(modelIds: string[]): Promise<void> {

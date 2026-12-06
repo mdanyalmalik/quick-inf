@@ -7,7 +7,7 @@
 //   still marked "streaming" whose lock is free was cut off (tab closed,
 //   crash): on load it is marked interrupted, keeping the text saved so far.
 
-import { dbDeleteMany, dbGetAllByIndex, dbPut, dbPutMany, sessionRange } from 'qi-runtime/store/db';
+import { dbDeleteMany, dbGetAllByIndex, dbPut, dbPutMany, sessionRange } from '../store/app-db';
 import { markChatsChanged } from './backup-status';
 import { save } from './persistence';
 import type { MessageRecord } from './records';
