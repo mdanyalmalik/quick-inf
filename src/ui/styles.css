@@ -2606,3 +2606,48 @@ details.recs__section[open] > summary {
   background: color-mix(in srgb, var(--warning) 8%, var(--surface));
   font-size: 0.875rem;
 }
+
+/* Speech-to-text tab: the speech tab's layout; the composer shows the recording's status instead of a text box. */
+.transcript-view__text p {
+  margin: 0 0 10px;
+}
+
+.transcript-view__text p:last-child {
+  margin-bottom: 0;
+}
+
+.transcript-view__partial {
+  color: var(--text-muted);
+}
+
+.transcribe-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-faint);
+  cursor: default;
+  user-select: none;
+}
+
+.transcribe-status--live {
+  color: var(--text-muted);
+}
+
+.transcribe-level {
+  flex: 0 1 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.transcribe-level span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 90ms linear;
+}
+
+.transcribe-error {
+  margin: 0 0 10px;
+}

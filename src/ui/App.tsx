@@ -281,7 +281,7 @@ export function App() {
           <CrashNotice />
           {recommendationsOpen ? (
             <RecommendationsPage
-              initialTab={model?.task === 'speech' ? undefined : model?.task}
+              initialTab={model?.task === 'chat' || model?.task === 'image' ? model.task : undefined}
               onOpenModel={openModelFromRecommendations}
               onBack={narrow ? closeRecommendations : undefined}
             />

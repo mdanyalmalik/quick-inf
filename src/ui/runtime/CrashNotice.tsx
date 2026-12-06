@@ -1,7 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { findImageModel } from 'qi-runtime/catalogue/image-models';
-import { findModel } from 'qi-runtime/catalogue/models';
-import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
+import { modelName } from 'qi-runtime/catalogue/index';
 import { getRuntimeClient } from 'qi-runtime/runtime/client';
 import type { Breadcrumb } from 'qi-runtime/runtime/breadcrumbs';
 import { formatBytes } from '../common/format';
@@ -11,6 +9,7 @@ const STEP_TEXT: Record<Breadcrumb['step'], string> = {
   reply: 'writing a reply with',
   image: 'making an image with',
   speech: 'making speech with',
+  transcribe: 'transcribing with',
   benchmark: 'running the benchmark',
 };
 
@@ -23,7 +22,7 @@ export function CrashNotice() {
   const crashes = useSyncExternalStore(client.subscribe, client.getCrashes);
   if (crashes.length === 0) return null;
   const crash = crashes[crashes.length - 1]!;
-  const name = crash.modelId ? (findModel(crash.modelId)?.name ?? findImageModel(crash.modelId)?.name ?? findSpeechModel(crash.modelId)?.name ?? crash.modelId) : null;
+  const name = crash.modelId ? (modelName(crash.modelId) ?? crash.modelId) : null;
   const what = crash.step === 'benchmark' ? STEP_TEXT.benchmark : `${STEP_TEXT[crash.step]} ${name ?? 'a model'}`;
   return (
     <div className="crash-notice" role="alert">

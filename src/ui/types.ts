@@ -8,7 +8,7 @@ import type { ModelLicense } from 'qi-runtime/catalogue/image-models';
  * via the registry in `workspaces/registry.ts`; adding a member here is a type
  * error until a matching workspace is registered.
  */
-export type ModelTask = 'chat' | 'image' | 'speech';
+export type ModelTask = 'chat' | 'image' | 'speech' | 'transcribe';
 
 export type ModelAvailability = 'on-device' | 'available';
 

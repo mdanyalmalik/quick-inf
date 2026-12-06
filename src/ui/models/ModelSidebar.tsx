@@ -10,6 +10,7 @@ import {
   GaugeIcon,
   ImageIcon,
   SpeechIcon,
+  MicIcon,
   MoonIcon,
   SaveIcon,
   SearchIcon,
@@ -63,6 +64,7 @@ export function ModelSidebar({
   const chat = matching.filter((m) => m.task === 'chat');
   const image = matching.filter((m) => m.task === 'image');
   const speech = matching.filter((m) => m.task === 'speech');
+  const transcribe = matching.filter((m) => m.task === 'transcribe');
 
   // "/" focuses the search, unless typing somewhere else.
   useEffect(() => {
@@ -118,7 +120,7 @@ export function ModelSidebar({
       </div>
 
       <div className="sidebar__scroll">
-        {searching && chat.length === 0 && image.length === 0 && speech.length === 0 && <p className="sidebar__empty muted">No models match “{query.trim()}”.</p>}
+        {searching && chat.length === 0 && image.length === 0 && speech.length === 0 && transcribe.length === 0 && <p className="sidebar__empty muted">No models match “{query.trim()}”.</p>}
         {(!searching || chat.length > 0) && (
           <TaskSection id="chat" title="Chat" icon={<ChatIcon />} count={chat.length} forceOpen={searching}>
             <TaskModels id="chat" models={chat} bySize searching={searching} selectedModelId={selectedModelId} onSelect={onSelectModel} />
@@ -132,6 +134,11 @@ export function ModelSidebar({
         {speech.length > 0 && (
           <TaskSection id="speech" title="Text to speech" icon={<SpeechIcon />} count={speech.length} forceOpen={searching}>
             <TaskModels id="speech" models={speech} bySize searching={searching} selectedModelId={selectedModelId} onSelect={onSelectModel} />
+          </TaskSection>
+        )}
+        {transcribe.length > 0 && (
+          <TaskSection id="transcribe" title="Speech to text" icon={<MicIcon />} count={transcribe.length} forceOpen={searching}>
+            <TaskModels id="transcribe" models={transcribe} bySize searching={searching} selectedModelId={selectedModelId} onSelect={onSelectModel} />
           </TaskSection>
         )}
       </div>

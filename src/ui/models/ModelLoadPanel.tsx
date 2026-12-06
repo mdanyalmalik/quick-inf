@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { artifactBytes, engineName, findModel } from 'qi-runtime/catalogue/models';
 import { findImageModel, imageModelBytes, runsInApp } from 'qi-runtime/catalogue/image-models';
 import { findSpeechModel, speechModelBytes } from 'qi-runtime/catalogue/speech-models';
+import { asrModelBytes, findAsrModel } from 'qi-runtime/catalogue/asr-models';
 import { getRuntimeClient } from 'qi-runtime/runtime/client';
 import type { LoadProgress } from 'qi-runtime/runtime/contract';
 import type { CheckResult } from 'qi-runtime/runtime/worker/protocol';
@@ -52,6 +53,7 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
   const model = findModel(modelId);
   const imageModel = findImageModel(modelId);
   const speechModel = findSpeechModel(modelId);
+  const asrModel = findAsrModel(modelId);
   const budget = useBudget();
   const streamChoices = useSyncExternalStore(memoryEvidence.subscribe, streamChoiceSet);
 
@@ -66,9 +68,9 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
     };
   }, [modelId]);
 
-  if (!model && !(imageModel && runsInApp(imageModel)) && !speechModel) return null;
-  const name = model?.name ?? imageModel?.name ?? speechModel!.name;
-  const license = imageModel?.license ?? speechModel?.license;
+  if (!model && !(imageModel && runsInApp(imageModel)) && !speechModel && !asrModel) return null;
+  const name = model?.name ?? imageModel?.name ?? speechModel?.name ?? asrModel!.name;
+  const license = imageModel?.license ?? speechModel?.license ?? asrModel?.license;
 
   const client = getRuntimeClient();
   const load = () => {
@@ -157,7 +159,9 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
     ? { id: chatArtifact.id, precision: chatArtifact.precision, bytes: artifactBytes(model!, chatArtifact) }
     : imageModel
       ? { id: 'onnx', precision: imageModel.precision ?? 'fp16', bytes: imageModelBytes(imageModel) }
-      : { id: 'onnx', precision: speechModel!.precision, bytes: speechModelBytes(speechModel!) };
+      : speechModel
+        ? { id: 'onnx', precision: speechModel.precision, bytes: speechModelBytes(speechModel) }
+        : { id: 'onnx', precision: asrModel!.precision, bytes: asrModelBytes(asrModel!) };
   const size = formatBytes(artifact.bytes);
 
   if (compat && !compat.compatible) {

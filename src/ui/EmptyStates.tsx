@@ -1,5 +1,4 @@
 import { findImageModel, runsInApp, type ModelLicense } from 'qi-runtime/catalogue/image-models';
-import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
 import { ImageRecCard } from './recommend/ImageRecommendations';
 import { useState, type ReactNode } from 'react';
 import type { ModelEntry } from './types';
@@ -12,7 +11,7 @@ import { useStorage } from './runtime/use-runtime';
 import { useLocalUsage } from './runtime/use-local-usage';
 import { RecommendationCard } from './recommend/RecommendationCard';
 import { useRecommendation, useRecommendations } from './recommend/use-recommendations';
-import { findModel } from 'qi-runtime/catalogue/models';
+import { modelName } from 'qi-runtime/catalogue/index';
 import { ChatBackupPanel } from './sessions/ChatBackupPanel';
 
 const STEPS = [
@@ -81,7 +80,7 @@ function StoragePanel() {
         <ul className="home-storage__list">
           {saved.map(([id, m]) => (
             <li key={id}>
-              <span>{findModel(id)?.name ?? findImageModel(id)?.name ?? findSpeechModel(id)?.name ?? id}</span>
+              <span>{modelName(id) ?? id}</span>
               <span className="muted">
                 {formatBytes(m.savedBytes)}
                 {m.completeArtifacts.length === 0 && m.partial ? ' · partly downloaded' : ''}

@@ -134,6 +134,14 @@ export const SpeechIcon = (p: IconProps) => (
   </Icon>
 );
 
+/** A microphone: speech to text. */
+export const MicIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+  </Icon>
+);
+
 /** Points right when closed; the disclosure rotates it to point down when open. */
 export const ChevronIcon = (p: IconProps) => (
   <Icon {...p}>

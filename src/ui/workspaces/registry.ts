@@ -5,11 +5,12 @@
 
 import type { ComponentType } from 'react';
 import type { ModelEntry, ModelTask, Session } from '../types';
-import { ChatIcon, ImageIcon, SpeechIcon } from '../common/icons';
+import { ChatIcon, ImageIcon, MicIcon, SpeechIcon } from '../common/icons';
 import { ChatWorkspace } from './chat/ChatWorkspace';
 import { forgetSession } from './chat/chat-generation';
 import { forgetImageSession, ImageThumbnail, ImageWorkspace } from './image/ImageWorkspace';
 import { forgetSpeechSession, SpeechWorkspace } from './speech/SpeechWorkspace';
+import { forgetTranscriptSession, TranscribeWorkspace } from './transcribe/TranscribeWorkspace';
 
 export interface WorkspaceProps {
   model: ModelEntry;
@@ -49,5 +50,11 @@ export const workspaces: Record<ModelTask, WorkspaceDefinition> = {
     SessionIcon: SpeechIcon,
     Workspace: SpeechWorkspace,
     onDeleteSession: forgetSpeechSession,
+  },
+  transcribe: {
+    sessionLabel: { singular: 'transcript', plural: 'Transcripts' },
+    SessionIcon: MicIcon,
+    Workspace: TranscribeWorkspace,
+    onDeleteSession: forgetTranscriptSession,
   },
 };
