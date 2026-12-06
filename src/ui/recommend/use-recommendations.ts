@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { recommendationStore, type RecommendationSnapshot } from '../../recommend/recommendation-store';
-import type { Recommendation } from '../../recommend/recommend';
+import { recommendationStore, type RecommendationSnapshot } from 'qi-runtime/recommend/recommendation-store';
+import type { Recommendation } from 'qi-runtime/recommend/recommend';
 
 export function useRecommendations(): RecommendationSnapshot {
   const snapshot = useSyncExternalStore(recommendationStore.subscribe, recommendationStore.getSnapshot);

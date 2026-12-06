@@ -1,5 +1,5 @@
-import { ARENA_SOURCE, artifactBytes, engineName, INTELLIGENCE_SOURCE } from '../../catalogue/models';
-import type { Recommendation, Verdict } from '../../recommend/recommend';
+import { ARENA_SOURCE, artifactBytes, engineName, INTELLIGENCE_SOURCE } from 'qi-runtime/catalogue/models';
+import type { Recommendation, Verdict } from 'qi-runtime/recommend/recommend';
 import { formatBytes, formatMs } from '../common/format';
 
 const VERDICT_LABEL: Record<Verdict, string> = {

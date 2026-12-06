@@ -1,11 +1,11 @@
 // Bounded history: never send a whole stored conversation to the model.
 //
 // The exact cut needs the model's tokenizer, which lives in the inference
-// worker (`fitTurns` in src/runtime/context.ts trims to the token budget). This
+// worker (`fitTurns` in qi-runtime's src/runtime/context.ts trims to the token budget). This
 // cheap first cut keeps only the most recent turns that could possibly fit, so
 // a long conversation costs the same to send as a short one.
 
-import type { ChatTurn } from '../runtime/contract';
+import type { ChatTurn } from 'qi-runtime/runtime/contract';
 
 /**
  * Generous characters-per-token bound: real text averages ~4 characters per

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { findModel, type ModelSpec } from '../../../catalogue/models';
-import { getRuntimeClient } from '../../../runtime/client';
+import { findModel, type ModelSpec } from 'qi-runtime/catalogue/models';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
 import type { WorkspaceProps } from '../registry';
 import type { ChatMessage } from './types';
 import { useMessages } from './chat-store';

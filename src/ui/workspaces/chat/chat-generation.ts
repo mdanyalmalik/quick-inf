@@ -2,11 +2,11 @@
 // (which saves it). Lives outside React components so a reply keeps streaming
 // (and can still be stopped) after the user switches to another chat and back.
 
-import { fittedContext } from '../../../recommend/memory-evidence';
+import { fittedContext } from 'qi-runtime/recommend/memory-evidence';
 import { useSyncExternalStore } from 'react';
-import type { ModelSpec } from '../../../catalogue/models';
-import { getRuntimeClient, type GenerationHandle } from '../../../runtime/client';
-import { RuntimeError, type ChatTurn } from '../../../runtime/contract';
+import type { ModelSpec } from 'qi-runtime/catalogue/models';
+import { getRuntimeClient, type GenerationHandle } from 'qi-runtime/runtime/client';
+import { RuntimeError, type ChatTurn } from 'qi-runtime/runtime/contract';
 import { boundedHistory, CHARS_PER_TOKEN_BOUND } from '../../../conversations/context';
 import { historyText } from '../../../conversations/reasoning';
 import { generationLockName, messageStore } from '../../../conversations/message-store';

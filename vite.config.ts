@@ -1,6 +1,7 @@
+/// <reference types="vitest/config" />
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Local HTTPS (mkcert) so phones on the same Wi-Fi get a secure context, which
@@ -76,13 +77,13 @@ function devLog(): Plugin {
 }
 
 /**
- * Development only: model files from the reference cache (tools/reference/.cache, filled by
+ * Development only: model files from qi-runtime's reference cache (tools/reference/.cache there, filled by its
  * tools/reference/fetch_model.py), so a dev browser loads models already on this Mac instead of
  * downloading them again. `/__models/<owner>__<repo>/<revision>/<path>`; a file not in the cache
  * redirects to Hugging Face. Ranges are honoured, as the app resumes downloads.
  */
 function localModels(): Plugin {
-  const root = resolve('tools/reference/.cache');
+  const root = resolve('node_modules/qi-runtime/tools/reference/.cache');
   return {
     name: 'quick-inf-local-models',
     apply: 'serve',
@@ -137,16 +138,23 @@ export default defineConfig({
   // ONNX Runtime's builds that load their WebAssembly glue (.mjs) from a URL instead of carrying npm's copy inside:
   // ort-env.ts passes the glue and binary together, so a build of our own can replace both.
   resolve: {
+    // One copy of ONNX Runtime: the website's (patched and replaced by postinstall), also for qi-runtime's imports.
+    dedupe: ['onnxruntime-web'],
     alias: [{ find: /^onnxruntime-web\/(webgpu|jspi|wasm)$/, replacement: resolve(import.meta.dirname, 'node_modules/onnxruntime-web/dist/ort.$1.min.mjs') }],
   },
   // Pre-bundle ONNX Runtime when the dev server starts, so a first load doesn't make Vite re-bundle mid-request.
-  optimizeDeps: { include: ['onnxruntime-web/webgpu', 'onnxruntime-web/jspi', 'onnxruntime-web/wasm'] },
+  // qi-runtime is TypeScript source with its own worker (new URL(..., import.meta.url)): served as is, not pre-bundled.
+  optimizeDeps: { include: ['onnxruntime-web/webgpu', 'onnxruntime-web/jspi', 'onnxruntime-web/wasm'], exclude: ['qi-runtime'] },
+  // Tests run qi-runtime's TypeScript through Vite too (it isn't built to JavaScript).
+  test: { server: { deps: { inline: ['qi-runtime'] } } },
   server: {
     https,
     host: '0.0.0.0',
     port: 5173,
     strictPort: true,
     headers: DEV_HEADERS,
+    // In development qi-runtime is the checkout next to this repo (tools/runtime/link.mjs), outside this folder.
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), resolve('../runtime')] },
   },
   preview: { headers: ISOLATION_HEADERS },
 });

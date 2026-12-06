@@ -3,10 +3,10 @@
 // language, speed, steps) come from the model.
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { findSpeechModel, type SpeechModelSpec, type SpeechSettings } from '../../../catalogue/speech-models';
+import { findSpeechModel, type SpeechModelSpec, type SpeechSettings } from 'qi-runtime/catalogue/speech-models';
 import { sessionStore } from '../../../conversations/session-store';
-import { getRuntimeClient } from '../../../runtime/client';
-import { RuntimeError } from '../../../runtime/contract';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { RuntimeError } from 'qi-runtime/runtime/contract';
 import { BackIcon, DownloadIcon, SendIcon, StopIcon } from '../../common/icons';
 import { ModelLoadPanel, UnloadButton } from '../../models/ModelLoadPanel';
 import { errorText } from '../../runtime/error-text';

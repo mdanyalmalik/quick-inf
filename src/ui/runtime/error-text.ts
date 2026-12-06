@@ -1,4 +1,4 @@
-import type { RuntimeErrorCode } from '../../runtime/contract';
+import type { RuntimeErrorCode } from 'qi-runtime/runtime/contract';
 
 export interface ErrorText {
   title: string;

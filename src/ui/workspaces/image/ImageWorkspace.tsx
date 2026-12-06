@@ -8,7 +8,7 @@
 // models make placeholders: steps paced by a timer, a picture drawn from the prompt and seed (placeholder-image.ts).
 
 import { useBudget } from '../../runtime/use-budget';
-import { fittedImageSettings } from '../../../recommend/memory-evidence';
+import { fittedImageSettings } from 'qi-runtime/recommend/memory-evidence';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react';
 import type { WorkspaceProps } from '../registry';
 import { BackIcon, DownloadIcon, ImageIcon, SendIcon, StopIcon } from '../../common/icons';
@@ -21,11 +21,11 @@ import {
   type ImageModelSpec,
   type ImageSettings,
   runsInApp,
-} from '../../../catalogue/image-models';
+} from 'qi-runtime/catalogue/image-models';
 import { imageStore, useGeneration, useImageUrl, type Generation } from './image-store';
-import { recordImageSpeed } from '../../../recommend/image-speed';
-import { getRuntimeClient } from '../../../runtime/client';
-import { RuntimeError } from '../../../runtime/contract';
+import { recordImageSpeed } from 'qi-runtime/recommend/image-speed';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { RuntimeError } from 'qi-runtime/runtime/contract';
 import { ModelLoadPanel, UnloadButton } from '../../models/ModelLoadPanel';
 import { errorText } from '../../runtime/error-text';
 import { modelRuntimeState, useRuntimeStatus } from '../../runtime/use-runtime';

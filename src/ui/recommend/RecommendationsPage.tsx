@@ -1,12 +1,12 @@
 import { useBudget } from '../runtime/use-budget';
 import { useState, type ReactNode } from 'react';
-import type { DeviceTestResult, DeviceTestSoFar } from '../../device/device-test';
-import { speed, type Recommendation, type Verdict } from '../../recommend/recommend';
-import { recommendationStore, type RecommendationSnapshot } from '../../recommend/recommendation-store';
+import type { DeviceTestResult, DeviceTestSoFar } from 'qi-runtime/device/device-test';
+import { speed, type Recommendation, type Verdict } from 'qi-runtime/recommend/recommend';
+import { recommendationStore, type RecommendationSnapshot } from 'qi-runtime/recommend/recommendation-store';
 import { formatBytes } from '../common/format';
 import { BackIcon, ChatIcon, GaugeIcon, ImageIcon } from '../common/icons';
-import { IMAGE_MODELS } from '../../catalogue/image-models';
-import { recommendedImage, type ImagePick } from '../../recommend/image-recommend';
+import { IMAGE_MODELS } from 'qi-runtime/catalogue/image-models';
+import { recommendedImage, type ImagePick } from 'qi-runtime/recommend/image-recommend';
 import { ImageRecommendations } from './ImageRecommendations';
 import { RecommendationCard } from './RecommendationCard';
 import { useRecommendations } from './use-recommendations';

@@ -4,7 +4,7 @@
 //   /matvec.html[?n=2048&k=2048&runs=200]
 // Results are exposed as `window.__bench`.
 
-import { getGpuDevice } from '../device/gpu';
+import { getGpuDevice } from 'qi-runtime/device/gpu';
 
 const params = new URLSearchParams(location.search);
 const N = Number(params.get('n') ?? 2048);

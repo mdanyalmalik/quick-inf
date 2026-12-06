@@ -1,18 +1,18 @@
 // Development speech bench: loads a speech model through the app's own runtime client and worker (files from the
 // dev server's local model cache), speaks the test sentences and reports per sentence the time to the first audio,
 // the time to make it all and the real-time factor (making time over audio length), with each clip as a base64 WAV
-// for scoring (tools/export/.cache/tts-eval). Driven by tools/bench/bench.mjs --page speech-bench.
+// for scoring (qi-runtime's tools/export/.cache/tts-eval). Driven by tools/bench/bench.mjs --page speech-bench.
 //
 //   /speech-bench.html?model=<speech model id>[&voice=<id>][&steps=N][&cpu=1]
 // Results are exposed as `window.__bench`.
 
-import { findSpeechModel } from '../catalogue/speech-models';
-import { getRuntimeClient } from '../runtime/client';
+import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
 import { encodeWav } from '../ui/workspaces/speech/wav';
 
 const params = new URLSearchParams(location.search);
 const modelId = params.get('model') ?? 'supertonic-3';
-/** The evaluation sentences (tools/export/.cache/tts-eval/tts_gen.py SENTENCES). */
+/** The evaluation sentences (qi-runtime's tools/export/.cache/tts-eval/tts_gen.py SENTENCES). */
 const SENTENCES = [
   'Hello from Phonon. This is a quick test.',
   'The quick brown fox jumps over the lazy dog near the riverbank.',

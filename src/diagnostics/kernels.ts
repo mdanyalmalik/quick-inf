@@ -1,13 +1,13 @@
 // Development kernel timing: runs synthetic graphs that chain one op many times (made by a script into the dev
-// server's model cache, tools/reference/.cache/micro/0/<name>.onnx) through ONNX Runtime WebGPU on this app's device,
+// server's model cache, qi-runtime's tools/reference/.cache/micro/0/<name>.onnx) through ONNX Runtime WebGPU on this app's device,
 // with graph capture, and reports the time per op. Input x and output y are [1, M, K] float16 (M = 1 by default).
 //
 //   /kernels.html?graphs=sigmoid200:200,q2b128_x40:40[&k=2048][&m=1][&runs=50]
 // Results are exposed as `window.__bench` (as bench.html's, for tools/bench/bench.mjs --page kernels).
 
 import type { InferenceSession } from 'onnxruntime-web/webgpu';
-import { getGpuDevice } from '../device/gpu';
-import { loadOrt } from '../runtime/onnx/ort-env';
+import { getGpuDevice } from 'qi-runtime/device/gpu';
+import { loadOrt } from 'qi-runtime/runtime/onnx/ort-env';
 
 const params = new URLSearchParams(location.search);
 const graphs = (params.get('graphs') ?? '').split(',').filter(Boolean);

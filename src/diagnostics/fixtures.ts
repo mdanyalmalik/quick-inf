@@ -1,8 +1,8 @@
-// Reference fixtures from tools/reference/make_fixtures.py, by catalogue model, for the
+// Reference fixtures from qi-runtime's tools/reference/make_fixtures.py, by catalogue model, for the
 // diagnostics pages (development only; not part of the app build).
 
-import type smollm2Tok from '../tokenizer/__fixtures__/smollm2-tokenizer.json';
-import type smollm2Ref from '../runtime/__fixtures__/smollm2-q4f16-reference.json';
+import type smollm2Tok from 'qi-runtime/tokenizer/__fixtures__/smollm2-tokenizer.json';
+import type smollm2Ref from 'qi-runtime/runtime/__fixtures__/smollm2-q4f16-reference.json';
 
 export type TokenizerFixtures = typeof smollm2Tok;
 export type ReferenceFixtures = typeof smollm2Ref;

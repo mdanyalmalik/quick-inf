@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { artifactBytes, catalogue, type ModelSpec } from '../../catalogue/models';
-import { IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from '../../catalogue/image-models';
-import { SPEECH_MODELS, speechModelBytes, type SpeechModelSpec } from '../../catalogue/speech-models';
-import type { StorageReport } from '../../runtime/worker/protocol';
+import { artifactBytes, catalogue, type ModelSpec } from 'qi-runtime/catalogue/models';
+import { IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
+import { SPEECH_MODELS, speechModelBytes, type SpeechModelSpec } from 'qi-runtime/catalogue/speech-models';
+import type { StorageReport } from 'qi-runtime/runtime/worker/protocol';
 import { formatBytes } from '../common/format';
 import { useStorage } from '../runtime/use-runtime';
 import type { ModelEntry, ModelSize } from '../types';

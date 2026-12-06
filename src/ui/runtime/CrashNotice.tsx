@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { findImageModel } from '../../catalogue/image-models';
-import { findModel } from '../../catalogue/models';
-import { findSpeechModel } from '../../catalogue/speech-models';
-import { getRuntimeClient } from '../../runtime/client';
-import type { Breadcrumb } from '../../runtime/breadcrumbs';
+import { findImageModel } from 'qi-runtime/catalogue/image-models';
+import { findModel } from 'qi-runtime/catalogue/models';
+import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import type { Breadcrumb } from 'qi-runtime/runtime/breadcrumbs';
 import { formatBytes } from '../common/format';
 
 const STEP_TEXT: Record<Breadcrumb['step'], string> = {

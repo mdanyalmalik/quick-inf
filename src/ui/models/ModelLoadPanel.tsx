@@ -1,18 +1,18 @@
-import { isMobileDevice } from '../../device/mobile';
+import { isMobileDevice } from 'qi-runtime/device/mobile';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { artifactBytes, engineName, findModel } from '../../catalogue/models';
-import { findImageModel, imageModelBytes, runsInApp } from '../../catalogue/image-models';
-import { findSpeechModel, speechModelBytes } from '../../catalogue/speech-models';
-import { getRuntimeClient } from '../../runtime/client';
-import type { LoadProgress } from '../../runtime/contract';
-import type { CheckResult } from '../../runtime/worker/protocol';
+import { artifactBytes, engineName, findModel } from 'qi-runtime/catalogue/models';
+import { findImageModel, imageModelBytes, runsInApp } from 'qi-runtime/catalogue/image-models';
+import { findSpeechModel, speechModelBytes } from 'qi-runtime/catalogue/speech-models';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import type { LoadProgress } from 'qi-runtime/runtime/contract';
+import type { CheckResult } from 'qi-runtime/runtime/worker/protocol';
 import { formatBytes, formatMs, formatRemaining } from '../common/format';
 import { DownloadIcon } from '../common/icons';
 import { errorText } from '../runtime/error-text';
 import { modelRuntimeState, useRuntimeStatus, useStorage } from '../runtime/use-runtime';
 import { useBudget } from '../runtime/use-budget';
-import { fitChat, limitText } from '../../recommend/budget';
-import { imageFit, memoryEvidence, setStreamExperts, streamChoiceSet, streamingFor } from '../../recommend/memory-evidence';
+import { fitChat, limitText } from 'qi-runtime/recommend/budget';
+import { imageFit, memoryEvidence, setStreamExperts, streamChoiceSet, streamingFor } from 'qi-runtime/recommend/memory-evidence';
 
 const STEP_COUNT = 5;
 

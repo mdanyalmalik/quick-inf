@@ -1,8 +1,8 @@
 import { Analytics } from '@vercel/analytics/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getRuntimeClient } from './runtime/client';
-import { currentBudget, fittedContext, memoryEvidence, trackMemoryEvidence } from './recommend/memory-evidence';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { currentBudget, fittedContext, memoryEvidence, trackMemoryEvidence } from 'qi-runtime/recommend/memory-evidence';
 import { App } from './ui/App';
 import { ErrorBoundary } from './ui/common/ErrorBoundary';
 import './ui/styles.css';

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the speed bench page (bench.html) in Chrome for each model and prints the results as JSON lines.
 // Needs the dev server running (npm run dev, or npx vite --port 5174); models come from its local cache
-// (tools/reference/.cache), or Hugging Face when not there.
+// (qi-runtime's tools/reference/.cache), or Hugging Face when not there.
 //
 //   node tools/bench/bench.mjs [--origin https://localhost:5174] [--headed] [--log REGEX] [--diagnostics] model[:query] ...
 //   e.g. node tools/bench/bench.mjs smollm2-360m-instruct 'ternary-bonsai-2-2b:tokens=64&prompt=500'

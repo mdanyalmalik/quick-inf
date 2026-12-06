@@ -2,11 +2,12 @@
 // run, else estimated from the device test), its download, and whether this GPU can run it.
 
 import { useBudget } from '../runtime/use-budget';
-import { limitText, type Budget } from '../../recommend/budget';
-import { IMAGE_ARENA_SOURCE, IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from '../../catalogue/image-models';
-import type { DeviceTestResult } from '../../device/device-test';
-import { imageMemoryShortfall, imageVerdict, recommendedImage, type ImageVerdict } from '../../recommend/image-recommend';
-import { defaultSteps, imageCorrection, imageSeconds, useImageSpeed } from '../../recommend/image-speed';
+import { limitText, type Budget } from 'qi-runtime/recommend/budget';
+import { IMAGE_ARENA_SOURCE, IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
+import type { DeviceTestResult } from 'qi-runtime/device/device-test';
+import { imageMemoryShortfall, imageVerdict, recommendedImage, type ImageVerdict } from 'qi-runtime/recommend/image-recommend';
+import { defaultSteps, imageCorrection, imageSeconds } from 'qi-runtime/recommend/image-speed';
+import { useImageSpeed } from './use-image-speed';
 import { formatBytes } from '../common/format';
 import { useStorage } from '../runtime/use-runtime';
 

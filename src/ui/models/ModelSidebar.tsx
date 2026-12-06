@@ -23,9 +23,9 @@ import { useResizableWidth, type WidthBounds } from '../common/use-resizable-wid
 import { modelRuntimeState, useRuntimeStatus, useStorageKnown } from '../runtime/use-runtime';
 import { VerdictBadge } from '../recommend/RecommendationCard';
 import { useRecommendations } from '../recommend/use-recommendations';
-import type { Verdict } from '../../recommend/recommend';
-import { imageVerdict, recommendedImage } from '../../recommend/image-recommend';
-import { findImageModel, IMAGE_MODELS } from '../../catalogue/image-models';
+import type { Verdict } from 'qi-runtime/recommend/recommend';
+import { imageVerdict, recommendedImage } from 'qi-runtime/recommend/image-recommend';
+import { findImageModel, IMAGE_MODELS } from 'qi-runtime/catalogue/image-models';
 
 const WIDTH: WidthBounds = { initial: 264, min: 200, max: 440 };
 

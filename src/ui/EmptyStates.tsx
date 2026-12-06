@@ -1,5 +1,5 @@
-import { findImageModel, runsInApp, type ModelLicense } from '../catalogue/image-models';
-import { findSpeechModel } from '../catalogue/speech-models';
+import { findImageModel, runsInApp, type ModelLicense } from 'qi-runtime/catalogue/image-models';
+import { findSpeechModel } from 'qi-runtime/catalogue/speech-models';
 import { ImageRecCard } from './recommend/ImageRecommendations';
 import { useState, type ReactNode } from 'react';
 import type { ModelEntry } from './types';
@@ -12,7 +12,7 @@ import { useStorage } from './runtime/use-runtime';
 import { useLocalUsage } from './runtime/use-local-usage';
 import { RecommendationCard } from './recommend/RecommendationCard';
 import { useRecommendation, useRecommendations } from './recommend/use-recommendations';
-import { findModel } from '../catalogue/models';
+import { findModel } from 'qi-runtime/catalogue/models';
 import { ChatBackupPanel } from './sessions/ChatBackupPanel';
 
 const STEPS = [

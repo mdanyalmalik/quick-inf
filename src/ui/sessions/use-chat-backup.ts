@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { BackupError, downloadBackup, restoreBackup } from '../../conversations/backup';
 import { backupStatus, type BackupStatus } from '../../conversations/backup-status';
-import { findImageModel } from '../../catalogue/image-models';
+import { findImageModel } from 'qi-runtime/catalogue/image-models';
 import { sessionStore } from '../../conversations/session-store';
 
 export type BackupMessage = { kind: 'ok' | 'error'; text: string } | null;

@@ -1,4 +1,4 @@
-import type { ModelLicense } from '../catalogue/image-models';
+import type { ModelLicense } from 'qi-runtime/catalogue/image-models';
 // View-level types for the UI. These describe what the screens need to render,
 // not the catalogue/store records that will eventually back them. When the
 // model catalogue and persistence modules exist, map their records into these.

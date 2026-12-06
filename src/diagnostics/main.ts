@@ -1,19 +1,19 @@
 // Development diagnostics: runs the real ONNX adapter on this browser's GPU and
-// compares it with reference fixtures from tools/reference/make_fixtures.py.
+// compares it with reference fixtures from qi-runtime's tools/reference/make_fixtures.py.
 // Served at /diagnostics.html by the dev server; not part of the app build.
 // Results are also exposed as `window.__diagnostics` for automated runs.
 
-import { artifactUrl, findModel, weightBytes, type ArtifactFile, type ModelSpec } from '../catalogue/models';
-import { probeDevice } from '../device/probe';
-import { RuntimeError, type GenerationOptions } from '../runtime/contract';
-import { checkCompatibility } from '../runtime/compatibility';
-import { OnnxWebGpuAdapter } from '../runtime/onnx/onnx-adapter';
-import { getOrt, loadOrt } from '../runtime/onnx/ort-env';
-import { fetchArtifact, verifySha256 } from '../store/fetch-artifact';
-import { Sha256 } from '../store/sha256';
-import type { ByteSource } from '../runtime/onnx/external-weights';
-import { BpeTokenizer } from '../tokenizer/bpe-tokenizer';
-import { createPromptFormatter, type ChatTurn } from '../tokenizer/prompt-format';
+import { artifactUrl, findModel, weightBytes, type ArtifactFile, type ModelSpec } from 'qi-runtime/catalogue/models';
+import { probeDevice } from 'qi-runtime/device/probe';
+import { RuntimeError, type GenerationOptions } from 'qi-runtime/runtime/contract';
+import { checkCompatibility } from 'qi-runtime/runtime/compatibility';
+import { OnnxWebGpuAdapter } from 'qi-runtime/runtime/onnx/onnx-adapter';
+import { getOrt, loadOrt } from 'qi-runtime/runtime/onnx/ort-env';
+import { fetchArtifact, verifySha256 } from 'qi-runtime/store/fetch-artifact';
+import { Sha256 } from 'qi-runtime/store/sha256';
+import type { ByteSource } from 'qi-runtime/runtime/onnx/external-weights';
+import { BpeTokenizer } from 'qi-runtime/tokenizer/bpe-tokenizer';
+import { createPromptFormatter, type ChatTurn } from 'qi-runtime/tokenizer/prompt-format';
 import { referenceFor, tokenizerFixturesFor } from './fixtures';
 // ?artifact=<id> forces an artifact instead of the device's best (e.g. onnx-q4).
 const params = new URLSearchParams(location.search);

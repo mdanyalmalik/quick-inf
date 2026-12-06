@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatTurn } from '../runtime/contract';
+import type { ChatTurn } from 'qi-runtime/runtime/contract';
 import { boundedHistory } from './context';
 
 const turn = (role: ChatTurn['role'], length: number, tag = ''): ChatTurn => ({ role, content: tag + 'x'.repeat(length - tag.length) });

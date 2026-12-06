@@ -2,8 +2,8 @@
 // in localStorage, the finished audio as a WAV in IndexedDB (`speech`).
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { SpeechSettings } from '../../../catalogue/speech-models';
-import { dbGet, dbPut } from '../../../store/db';
+import type { SpeechSettings } from 'qi-runtime/catalogue/speech-models';
+import { dbGet, dbPut } from 'qi-runtime/store/db';
 import { readSpeechRecord, speechRecordKey as key, writeSpeechRecord, type SpeechRow } from '../../../store/speech-records';
 
 export interface Clip {

@@ -1,5 +1,5 @@
 // Development check of speech-model graphs on ONNX Runtime WebGPU: replays inputs recorded from each model's own
-// pipeline on the CPU (tools/export/.cache/tts-eval/tts_capture.py, into the dev server's model cache under
+// pipeline on the CPU (qi-runtime's tools/export/.cache/tts-eval/tts_capture.py, into the dev server's model cache under
 // tts-check/0/<model>/<graph>/) and reports, per graph, the nodes ONNX Runtime left on the CPU, the run time,
 // and how close the outputs are to the CPU's.
 //
@@ -7,8 +7,8 @@
 // Results are exposed as `window.__bench` (as bench.html's, for tools/bench/bench.mjs --page tts-check).
 
 import type { InferenceSession, Tensor } from 'onnxruntime-web/webgpu';
-import { getGpuDevice } from '../device/gpu';
-import { loadOrt } from '../runtime/onnx/ort-env';
+import { getGpuDevice } from 'qi-runtime/device/gpu';
+import { loadOrt } from 'qi-runtime/runtime/onnx/ort-env';
 
 interface Entry {
   dtype: string;

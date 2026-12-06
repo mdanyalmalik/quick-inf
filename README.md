@@ -5,39 +5,44 @@ on its GPU with WebGPU (or the CPU), with no server or account. Live at https://
 
 ## Development
 
+The runtime (loading and running models, the model catalogue, tokenizers) is its own repository,
+[qi-runtime](https://github.com/mdanyalmalik/qi-runtime). `package.json` pins a commit of it for production builds; when
+it is checked out next to this repository (`../runtime`), `npm install` links that checkout instead
+(`tools/runtime/link.mjs`; `QI_RUNTIME_LOCAL=0` keeps the pinned copy), so runtime changes show up at once.
+
 ```sh
-npm install        # also installs our ONNX Runtime Web build (see below)
+npm install        # also links ../runtime and installs our ONNX Runtime Web build (see below)
 npm run dev        # https://localhost:5173 (HTTPS and cross-origin isolation, as in production)
-npm test           # unit and reference tests (vitest)
+npm test           # the website's tests (vitest; qi-runtime has its own)
 npm run build      # type-check and production build into dist/
 ```
 
 Development pages, served by the dev server only:
 
 - `diagnostics.html?model=<id>` checks a model against reference outputs from ONNX Runtime's CPU backend
-  (`tools/reference/make_fixtures.py`).
+  (qi-runtime's `tools/reference/make_fixtures.py`).
 - `bench.html?model=<id>` measures decoding and prompt speed; `tools/bench/bench.mjs` drives it in Chrome.
-- `?sim=…` on the app simulates other devices and features (`src/device/simulation.ts`), e.g. `?sim=stream` for
+- `?sim=…` on the app simulates other devices and features (qi-runtime's `src/device/simulation.ts`), e.g. `?sim=stream` for
   expert streaming.
 
-The dev server serves model files from `tools/reference/.cache` when they're there (`tools/reference/fetch_model.py`,
-`tools/bench/cache_model.py`), and from Hugging Face otherwise.
+The dev server serves model files from qi-runtime's `tools/reference/.cache` when they're there (its
+`tools/reference/fetch_model.py` and `cache_model.py`), and from Hugging Face otherwise.
 
 ## Layout
 
-- `src/catalogue/` the models: pinned files with sizes and SHA-256, prompt formats, quality notes.
-- `src/runtime/` loading and running models in a worker: `onnx/` (ONNX Runtime adapter, load-time graph rewrites in
-  `external-weights.ts`, expert streaming), `image/` (diffusion pipelines), sampling and context handling.
-- `src/recommend/`, `src/device/` memory budgets and which models suit this device.
-- `src/tokenizer/`, `src/conversations/`, `src/store/`, `src/ui/` tokenizers and chat templates, storage, the React UI.
-- `tools/export/` exporters for our own ONNX conversions (published under huggingface.co/danyalmalik).
+- `src/ui/` the React UI; `src/conversations/` chats and their storage; `src/store/` the app's other records and
+  clearing storage.
+- `src/diagnostics/` and the `*.html` pages besides `index.html`: development pages (diagnostics, benches, kernel
+  and op checks, the phone suite); `tools/bench/`, `tools/phone/` drive them.
+- Everything about models (catalogue, runtime, tokenizers, recommendations, exporters) is in qi-runtime.
 
 ## ONNX Runtime
 
 The app runs ONNX Runtime Web 1.30 with a few patches of ours (faster kernels), built from
-https://github.com/mdanyalmalik/onnxruntime-web-kernels. `npm install` downloads the release pinned in
-`tools/ort/release.json` over the npm package's WebGPU binaries, checking each file's SHA-256
-(`QI_STOCK_ORT=1` keeps npm's). Its licence and notices are served at `/third-party/onnxruntime-web/`.
+https://github.com/mdanyalmalik/onnxruntime-web-kernels. `npm install` runs qi-runtime's scripts on this project's
+onnxruntime-web (a peer dependency of qi-runtime): they patch it and download the release pinned in qi-runtime's
+`tools/ort/release.json` over the npm package's WebGPU binaries, checking each file's SHA-256 (`QI_STOCK_ORT=1` keeps
+npm's). Its licence and notices are served at `/third-party/onnxruntime-web/`.
 
 ## Licence
 

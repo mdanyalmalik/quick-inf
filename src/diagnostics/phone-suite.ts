@@ -20,10 +20,10 @@
 // ?keep leaves models on the device between runs (no deleting, no wipe at the end),
 // so a rerun doesn't download them again.
 
-import { catalogue, engineName, type EngineId, type ModelSpec } from '../catalogue/models';
-import { recommendationStore } from '../recommend/recommendation-store';
-import { getRuntimeClient } from '../runtime/client';
-import { RuntimeError, type ChatTurn, type GenerationOptions } from '../runtime/contract';
+import { catalogue, engineName, type EngineId, type ModelSpec } from 'qi-runtime/catalogue/models';
+import { recommendationStore } from 'qi-runtime/recommend/recommendation-store';
+import { getRuntimeClient } from 'qi-runtime/runtime/client';
+import { RuntimeError, type ChatTurn, type GenerationOptions } from 'qi-runtime/runtime/contract';
 import { referenceFor } from './fixtures';
 // v15: models one at a time, deleted after their tests; storage wiped at the end; remote control.
 const PROGRESS_KEY = 'quick-inf:phone-suite-progress-v15';
@@ -42,7 +42,7 @@ let speedRuns = { speed: SPEED_RUNS, long: LONG_RUNS };
 const RUN_OPTIONS = ['all', 'only', 'engine', 'quick', 'keep'];
 /** A greedy divergence is acceptable where the reference's top two logits were this close. */
 const NEAR_TIE = 0.25;
-/** Steps the reference generated when it didn't stop early (tools/reference/make_fixtures.py). */
+/** Steps the reference generated when it didn't stop early (qi-runtime's tools/reference/make_fixtures.py). */
 const REFERENCE_STEPS = 32;
 const CONTROL_POLL_MS = 5000;
 

@@ -12,12 +12,12 @@
 //                     top-1 minus top-2 logit (`margins`)
 // Results are exposed as `window.__bench`.
 
-import { artifactUrl, findModel, type ArtifactFile } from '../catalogue/models';
-import type { GenerationOptions } from '../runtime/contract';
-import { checkCompatibility } from '../runtime/compatibility';
-import type { ByteSource } from '../runtime/onnx/external-weights';
-import { OnnxWebGpuAdapter } from '../runtime/onnx/onnx-adapter';
-import { probeDevice } from '../device/probe';
+import { artifactUrl, findModel, type ArtifactFile } from 'qi-runtime/catalogue/models';
+import type { GenerationOptions } from 'qi-runtime/runtime/contract';
+import { checkCompatibility } from 'qi-runtime/runtime/compatibility';
+import type { ByteSource } from 'qi-runtime/runtime/onnx/external-weights';
+import { OnnxWebGpuAdapter } from 'qi-runtime/runtime/onnx/onnx-adapter';
+import { probeDevice } from 'qi-runtime/device/probe';
 
 // In a worker (worker=1), the page's query comes as the worker's name, and log lines and results go to the page.
 const inWorker = typeof document === 'undefined';

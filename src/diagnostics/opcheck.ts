@@ -1,5 +1,5 @@
 // Development op check: runs single-op graphs (made by a script into the dev server's model cache,
-// tools/reference/.cache/micro/0/<name>.onnx, with <name>.json listing inputs and outputs and <name>.<tensor>.bin
+// qi-runtime's tools/reference/.cache/micro/0/<name>.onnx, with <name>.json listing inputs and outputs and <name>.<tensor>.bin
 // holding their data, expected outputs as float32) through ONNX Runtime WebGPU and reports how far each output is from
 // what was expected: the largest error and the largest error relative to the largest expected value.
 //
@@ -7,8 +7,8 @@
 // Results are exposed as `window.__bench` (as bench.html's, for tools/bench/bench.mjs --page opcheck).
 
 import type { InferenceSession, Tensor } from 'onnxruntime-web/webgpu';
-import { getGpuDevice } from '../device/gpu';
-import { loadOrt } from '../runtime/onnx/ort-env';
+import { getGpuDevice } from 'qi-runtime/device/gpu';
+import { loadOrt } from 'qi-runtime/runtime/onnx/ort-env';
 
 interface TensorSpec {
   name: string;

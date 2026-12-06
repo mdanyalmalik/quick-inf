@@ -1,6 +1,6 @@
 // Records stored in IndexedDB for conversations (schema v2, see src/store/db.ts).
 
-import type { FinishReason, GenerationStats, RuntimeErrorCode } from '../runtime/contract';
+import type { FinishReason, GenerationStats, RuntimeErrorCode } from 'qi-runtime/runtime/contract';
 
 /** One item in a model's session list (a chat today; other kinds later). Metadata only, no messages. */
 export interface SessionRecord {

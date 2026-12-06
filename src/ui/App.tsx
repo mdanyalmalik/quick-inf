@@ -5,7 +5,7 @@ import { workspaces } from './workspaces/registry';
 import { ModelSidebar } from './models/ModelSidebar';
 import { SessionPanel } from './sessions/SessionPanel';
 import { BenchmarkPrompt } from './onboarding/BenchmarkPrompt';
-import { recommendationStore } from '../recommend/recommendation-store';
+import { recommendationStore } from 'qi-runtime/recommend/recommendation-store';
 import { useFirstRun } from './onboarding/use-first-run';
 import { useTheme } from './common/use-theme';
 import { NARROW_QUERY, useMediaQuery } from './common/use-media-query';

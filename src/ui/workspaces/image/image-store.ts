@@ -3,8 +3,8 @@
 // model's placeholder is drawn again from the record. Previews of the steps so far live in memory only.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import type { ImageSettings } from '../../../catalogue/image-models';
-import { dbGet, dbPut } from '../../../store/db';
+import type { ImageSettings } from 'qi-runtime/catalogue/image-models';
+import { dbGet, dbPut } from 'qi-runtime/store/db';
 import { imageRecordKey as key, readImageRecord, writeImageRecord, type ImageRow } from '../../../store/image-records';
 
 export interface Generation {

@@ -11,11 +11,12 @@
     "preview": "vite preview",
     "test": "vitest run --dir src",
     "test:watch": "vitest",
-    "postinstall": "node tools/patch-ort.mjs && node tools/ort/install.mjs"
+    "postinstall": "node tools/runtime/link.mjs && node node_modules/qi-runtime/tools/patch-ort.mjs && node node_modules/qi-runtime/tools/ort/install.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
     "onnxruntime-web": "1.30.0",
+    "qi-runtime": "git+https://github.com/mdanyalmalik/qi-runtime.git#4e0d139f0024a9d58476a4746b246984328f7c38",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "10.1.0",

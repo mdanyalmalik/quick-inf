@@ -4,10 +4,10 @@
 // A new session stays in memory until something happens in it (`touch`), so
 // opening "New chat" and leaving doesn't fill the list with empty chats.
 
-import { dbDeleteSession, dbGetAll, dbPut } from '../store/db';
+import { dbDeleteSession, dbGetAll, dbPut } from 'qi-runtime/store/db';
 import { markChatsChanged, noteExistingChats } from './backup-status';
 import { save } from './persistence';
-import { findImageModel } from '../catalogue/image-models';
+import { findImageModel } from 'qi-runtime/catalogue/image-models';
 import type { SessionRecord } from './records';
 import { broadcast, onBroadcast } from './sync';
 
