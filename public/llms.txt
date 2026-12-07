@@ -17,12 +17,12 @@
 
 ## Use it
 
-- Install: build the package from the repository (`npm install && npm run pack:tarball`), then `npm install
-  ./qi-runtime-<version>.tgz`; `npx qi-runtime copy-assets public/qi-runtime` copies the runtime's files for a
-  no-bundler page. Bundlers: `import { RuntimeClient } from 'qi-runtime'`.
+- Install: `npm install qi-runtime` (npm: https://www.npmjs.com/package/qi-runtime). Bundlers: `import {
+  RuntimeClient } from 'qi-runtime'`; no bundler: `npx qi-runtime copy-assets public/qi-runtime` and import
+  `./qi-runtime/index.js`. Nothing else to install or configure.
 - `const client = new RuntimeClient(); await client.load('whisper-tiny');`
   `client.transcribe({ audio, language: 'en' }, onText)`; chat: `client.load('qwen3-0.6b')`,
-  `client.generate({ turns, options }, onText)`; speech: `client.generateSpeech({ text, settings }, onAudio)`; images:
+  `client.generate({ turns, options? }, onText)` (options override the model's defaults); speech: `client.generateSpeech({ text, settings }, onAudio)`; images:
   `client.generateImage({ prompt, settings }, onStep)`. All return `{ result, cancel }`.
 - Helpers: `decodeWav`, `encodeWav`, `toMono`, `resample`, `startMicrophone`, `LiveTranscriber`.
 - Extensions: run in an extension page or offscreen document; CSP `script-src 'self' 'wasm-unsafe-eval'`.
