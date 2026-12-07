@@ -1,4 +1,4 @@
-import { findImageModel, runsInApp, type ModelLicense } from 'qi-runtime/catalogue/image-models';
+import { findImageModel, isRunnable, type ModelLicense } from 'qi-runtime/catalogue/image-models';
 import { ImageRecCard } from './recommend/ImageRecommendations';
 import { useState, type ReactNode } from 'react';
 import type { ModelEntry } from './types';
@@ -155,7 +155,7 @@ export function NoSessionSelected({ model, workspace, onNewSession, onBack }: No
           <RecommendationCard rec={recommendation} />
         </div>
       )}
-      {test && imageSpec && runsInApp(imageSpec) && (
+      {test && imageSpec && isRunnable(imageSpec) && (
         <div className="empty__rec">
           <ImageRecCard model={imageSpec} test={test} />
         </div>

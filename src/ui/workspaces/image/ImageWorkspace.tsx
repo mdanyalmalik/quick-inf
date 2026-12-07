@@ -20,7 +20,7 @@ import {
   type ImageInput,
   type ImageModelSpec,
   type ImageSettings,
-  runsInApp,
+  isRunnable,
 } from 'qi-runtime/catalogue/image-models';
 import { imageStore, useGeneration, useImageUrl, type Generation } from './image-store';
 import { recordImageSpeed } from 'qi-runtime/recommend/image-speed';
@@ -67,7 +67,7 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
 
   if (!spec) return null;
   /** A model that runs (not a preview): needs to be loaded before generating. */
-  const runs = runsInApp(spec);
+  const runs = isRunnable(spec);
   const ready = !runs || runtime === 'ready' || runtime === 'busy';
 
   function generate(e?: FormEvent) {
