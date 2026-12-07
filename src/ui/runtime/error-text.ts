@@ -92,6 +92,14 @@ const TEXT: Record<RuntimeErrorCode, ErrorText> = {
     title: 'The model’s description is invalid',
     hint: 'A model added to the app has a mistake in its description, named in the message.',
   },
+  'invalid-adapter': {
+    title: 'The LoRA adapter doesn’t fit this model',
+    hint: 'It may be for another model, or not a LoRA file. Remove it or turn it off under Advanced, then load again.',
+  },
+  'accelerator-unavailable': {
+    title: 'This browser can’t run models with WebNN here',
+    hint: 'Choose Automatic or WebGPU under Advanced, then load again.',
+  },
 };
 
 /** For codes this version doesn't know: ones saved by an older version (since removed) or in an imported backup. */

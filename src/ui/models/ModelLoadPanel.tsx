@@ -14,6 +14,8 @@ import { modelRuntimeState, useRuntimeStatus, useStorage } from '../runtime/use-
 import { useBudget } from '../runtime/use-budget';
 import { fitChat, limitText } from 'qi-runtime/recommend/budget';
 import { imageFit, memoryEvidence, setStreamExperts, streamChoiceSet, streamingFor } from 'qi-runtime/recommend/memory-evidence';
+import { AdvancedOptions, hasAdvancedOptions } from './AdvancedOptions';
+import { loadOptionsFor } from './advanced-options';
 
 const STEP_COUNT = 5;
 
@@ -74,8 +76,12 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
 
   const client = getRuntimeClient();
   const load = () => {
-    client.load(modelId).catch(() => {}); // failures arrive through the runtime status
+    // Failures arrive through the runtime status.
+    void loadOptionsFor(modelId)
+      .then((options) => client.load(modelId, options ? { options } : {}))
+      .catch(() => {});
   };
+  const advanced = imageModel && hasAdvancedOptions(imageModel) ? imageModel : null;
 
   if (state === 'ready' || state === 'busy') {
     if (!showReady || !status.load) return null;
@@ -92,9 +98,17 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
                 ? `read from this device in ${formatMs(t.readMs)}`
                 : 'from this device'}{' '}
             · {status.load.processor === 'cpu' ? 'CPU' : 'GPU'} load {formatMs(t.sessionMs + t.validateMs)}
+            {status.load.accelerator && ` · WebNN (${status.load.accelerator === 'webnn-npu' ? 'NPU' : 'GPU'})`}
           </span>
           <UnloadButton disabled={state === 'busy'} />
         </div>
+        {status.load.adapters?.map((a) => (
+          <span key={a.name} className="muted load-panel__note">
+            LoRA {a.name}: {a.applied} of {a.layers} layers applied
+            {a.skipped > 0 ? ` (${a.skipped} don’t match this model or are for the text encoder)` : ''}.
+          </span>
+        ))}
+        {advanced && <AdvancedOptions spec={advanced} loaded />}
       </div>
     );
   }
@@ -182,6 +196,9 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
         <strong>{text.title}</strong>
         <span>{text.hint}</span>
         <ErrorDetails message={status.error.message} />
+        {advanced && status.error.code !== 'app-updated' && (
+          <AdvancedOptions spec={advanced} loaded={false} />
+        )}
         {status.error.code === 'app-updated' ? (
           <div>
             <button className="button button--primary" type="button" onClick={() => location.reload()}>
@@ -277,6 +294,7 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
         </span>
       )}
       {model?.experimental && <span className="load-panel__note load-panel__warning">{model.experimental}</span>}
+      {advanced && <AdvancedOptions spec={advanced} loaded={false} />}
       {license && (
         <span className="load-panel__note muted">
           By downloading you accept the{' '}

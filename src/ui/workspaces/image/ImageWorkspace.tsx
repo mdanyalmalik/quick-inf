@@ -52,6 +52,9 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
     generation ? { ...generation.settings } : spec ? fittedImageSettings(spec) : {},
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Images to edit or take from, for models that take them (FLUX.2 klein): sent with the prompt.
+  const [references, setReferences] = useState<Blob[]>([]);
+  const referenceInput = useRef<HTMLInputElement>(null);
   // Until the person changes a setting, the defaults follow the device's memory budget, which is known only once
   // the device has been checked (shortly after the page opens).
   const [settingsChanged, setSettingsChanged] = useState(false);
@@ -72,7 +75,7 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
     const text = prompt.trim();
     if (!text || busy || !spec || !ready) return;
     if (!generation) onRename(text.length > TITLE_LENGTH ? `${text.slice(0, TITLE_LENGTH)}…` : text);
-    if (runs) startModelGeneration(session.id, model.id, text, settings);
+    if (runs) startModelGeneration(session.id, model.id, text, settings, spec.edit ? references : []);
     else startGeneration(session.id, text, settings);
   }
 
@@ -85,6 +88,8 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
 
   // Before the first image the prompt box is centred; afterwards the image fills the space above it.
   const started = generation !== null;
+  const maxReferences = runs ? (spec.edit?.maxImages ?? 0) : 0;
+  const addReferences = (files: Blob[]) => setReferences((current) => [...current, ...files].slice(0, maxReferences));
   return (
     <div className={`image-tab${started ? ' image-tab--started' : ''}`}>
       <header className="chat__header">
@@ -107,7 +112,16 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
 
       <div className="image-tab__stage">
         <div className="image-tab__spacer" />
-        <div className="image-tab__canvas">{generation && <ImageView spec={spec} generation={generation} sessionId={session.id} />}</div>
+        <div className="image-tab__canvas">
+          {generation && (
+            <ImageView
+              spec={spec}
+              generation={generation}
+              sessionId={session.id}
+              onEdit={maxReferences > 0 && references.length < maxReferences ? (png) => addReferences([png]) : undefined}
+            />
+          )}
+        </div>
 
         <form className="image-tab__composer" onSubmit={generate}>
           {!started && (
@@ -135,6 +149,7 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
               }}
             />
           )}
+          {references.length > 0 && <ReferenceStrip images={references} onRemove={(i) => setReferences(references.filter((_, j) => j !== i))} />}
           <div className="composer__box">
             <textarea
               className="composer__input"
@@ -145,6 +160,30 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={onKeyDown}
             />
+            {maxReferences > 0 && (
+              <>
+                <button
+                  type="button"
+                  className="button button--ghost button--small image-settings-toggle"
+                  disabled={references.length >= maxReferences}
+                  title={`Add up to ${maxReferences} images to edit or take from; say in the prompt what to do with them`}
+                  onClick={() => referenceInput.current?.click()}
+                >
+                  Add image
+                </button>
+                <input
+                  ref={referenceInput}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={(e) => {
+                    addReferences(Array.from(e.target.files ?? []));
+                    e.target.value = '';
+                  }}
+                />
+              </>
+            )}
             <button
               type="button"
               className={`button button--ghost button--small image-settings-toggle${settingsOpen ? ' image-settings-toggle--open' : ''}`}
@@ -174,7 +213,9 @@ export function ImageWorkspace({ model, session, onRename, onBack }: WorkspacePr
             )}
           </div>
           <p className="composer__hint">
-            {summarise(spec, settings)} · Enter to {started ? 'generate again (replaces this image)' : 'generate'}
+            {summarise(spec, settings)}
+            {references.length > 0 && ` · editing ${references.length === 1 ? 'the image' : `${references.length} images`}`} · Enter to{' '}
+            {started ? 'generate again (replaces this image)' : 'generate'}
           </p>
           {!started && (
             <div className="image-examples">
@@ -199,7 +240,17 @@ function frameStyle(width: number, height: number): CSSProperties {
 const PHASE_LABEL = { prompt: 'Reading the prompt', denoising: 'Generating', decoding: 'Finishing the image' } as const;
 
 /** A real model's image: each step's preview while generating, then the saved picture fading in. */
-function ModelImageView({ spec, generation: g, sessionId }: { spec: ImageModelSpec; generation: Generation; sessionId: string }) {
+function ModelImageView({
+  spec,
+  generation: g,
+  sessionId,
+  onEdit,
+}: {
+  spec: ImageModelSpec;
+  generation: Generation;
+  sessionId: string;
+  onEdit?: (png: Blob) => void;
+}) {
   const { width, height } = outputSize(spec, g.settings);
   const url = useImageUrl(sessionId, g);
   const progress = g.progress ? g.progress.step / Math.max(1, g.progress.steps) : 0;
@@ -242,6 +293,16 @@ function ModelImageView({ spec, generation: g, sessionId }: { spec: ImageModelSp
             <DownloadIcon width={15} height={15} />
           </a>
         )}
+        {g.status === 'done' && url && onEdit && (
+          <button
+            type="button"
+            className="button button--ghost button--small image-view__edit"
+            title="Use this image as the starting point of the next one"
+            onClick={() => void fetch(url).then((r) => r.blob()).then(onEdit)}
+          >
+            Edit this image
+          </button>
+        )}
       </div>
       <figcaption className="muted">
         {g.status === 'failed' && g.error ? <span className="image-view__error">{errorText(g.error.code).title}. </span> : null}
@@ -254,7 +315,7 @@ function ModelImageView({ spec, generation: g, sessionId }: { spec: ImageModelSp
 }
 
 /** Starts a generation with the loaded model; progress and the picture arrive through the store. */
-function startModelGeneration(sessionId: string, modelId: string, prompt: string, settings: ImageSettings): void {
+function startModelGeneration(sessionId: string, modelId: string, prompt: string, settings: ImageSettings, images: Blob[]): void {
   const steps = Math.max(1, Number(settings.steps ?? 1));
   const generation: Generation = {
     id: crypto.randomUUID(),
@@ -272,7 +333,7 @@ function startModelGeneration(sessionId: string, modelId: string, prompt: string
     const g = imageStore.get(sessionId);
     return g?.id === generation.id ? g : null;
   };
-  const handle = getRuntimeClient().generateImage({ prompt, settings }, (p) => {
+  const handle = getRuntimeClient().generateImage({ prompt, settings, ...(images.length > 0 && { images }) }, (p) => {
     const g = current();
     if (!g) return;
     imageStore.set(sessionId, {
@@ -313,9 +374,42 @@ function startModelGeneration(sessionId: string, modelId: string, prompt: string
     .finally(() => running.delete(sessionId));
 }
 
-function ImageView({ spec, generation, sessionId }: { spec: ImageModelSpec; generation: Generation; sessionId: string }) {
+/** The images a prompt will edit or take from, each with a remove button. */
+function ReferenceStrip({ images, onRemove }: { images: Blob[]; onRemove: (index: number) => void }) {
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const made = images.map((image) => URL.createObjectURL(image));
+    setUrls(made);
+    return () => made.forEach((u) => URL.revokeObjectURL(u));
+  }, [images]);
+  return (
+    <div className="image-references" aria-label="Images to edit">
+      {urls.map((url, i) => (
+        <span className="image-references__item" key={url}>
+          <img src={url} alt={`Image ${i + 1}`} />
+          <span className="image-references__index">{i + 1}</span>
+          <button type="button" className="image-references__remove" aria-label={`Remove image ${i + 1}`} onClick={() => onRemove(i)}>
+            ×
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ImageView({
+  spec,
+  generation,
+  sessionId,
+  onEdit,
+}: {
+  spec: ImageModelSpec;
+  generation: Generation;
+  sessionId: string;
+  onEdit?: (png: Blob) => void;
+}) {
   return generation.real ? (
-    <ModelImageView spec={spec} generation={generation} sessionId={sessionId} />
+    <ModelImageView spec={spec} generation={generation} sessionId={sessionId} onEdit={onEdit} />
   ) : (
     <PlaceholderImageView spec={spec} generation={generation} />
   );

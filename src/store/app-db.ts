@@ -9,7 +9,7 @@
 
 import { committed, defineDatabase, done } from 'qi-runtime/store/db';
 
-export type AppStore = 'sessions' | 'messages' | 'images' | 'speech';
+export type AppStore = 'sessions' | 'messages' | 'images' | 'speech' | 'adapters';
 
 export const appDb = defineDatabase<AppStore>(
   () => 'quick-inf',
@@ -18,6 +18,8 @@ export const appDb = defineDatabase<AppStore>(
     { name: 'messages', keyPath: 'id', indexes: [{ name: 'bySession', keyPath: ['sessionId', 'seq'] }] },
     { name: 'images', keyPath: 'sessionId' },
     { name: 'speech', keyPath: 'sessionId' },
+    // LoRA adapters the person added to image models (src/ui/models/advanced-options.ts).
+    { name: 'adapters', keyPath: 'id', indexes: [{ name: 'byModel', keyPath: 'modelId' }] },
   ],
 );
 
@@ -27,6 +29,7 @@ export const dbGetAllByIndex = appDb.getAllByIndex;
 export const dbPut = appDb.put;
 export const dbPutMany = appDb.putMany;
 export const dbDeleteMany = appDb.deleteMany;
+export const dbDelete = appDb.delete;
 
 /** Index range covering every message of one session. */
 export function sessionRange(sessionId: string): IDBKeyRange {
