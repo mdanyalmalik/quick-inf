@@ -3,7 +3,7 @@
 
 import { useBudget } from '../runtime/use-budget';
 import { limitText, type Budget } from 'qi-runtime/recommend/budget';
-import { IMAGE_ARENA_SOURCE, IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
+import { IMAGE_ARENA_SOURCE, IMAGE_MODELS, imageModelBytes, isRunnable, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
 import type { DeviceTestResult } from 'qi-runtime/device/device-test';
 import { imageMemoryShortfall, imageVerdict, recommendedImage, type ImageVerdict } from 'qi-runtime/recommend/image-recommend';
 import { defaultSteps, imageCorrection, imageSeconds } from 'qi-runtime/recommend/image-speed';
@@ -27,7 +27,7 @@ export function ImageRecommendations({ test, onOpenModel }: { test: DeviceTestRe
   const models = [...IMAGE_MODELS].sort(
     (a, b) =>
       Number(b.id === pick?.model.id) - Number(a.id === pick?.model.id) ||
-      Number(!runsInApp(a)) - Number(!runsInApp(b)) ||
+      Number(!isRunnable(a)) - Number(!isRunnable(b)) ||
       a.parameterCount - b.parameterCount,
   );
   return (
@@ -85,7 +85,7 @@ export function ImageRecCard({
           <li>Needs GPU support for 16-bit maths ({(model.requiredGpuFeatures ?? []).join(', ')}), which this GPU lacks.</li>
         </ul>
       )}
-      {runsInApp(model) && (
+      {isRunnable(model) && (
         <dl className="rec-card__stats">
           <div>
             <dt>Time per image</dt>
@@ -114,7 +114,7 @@ export function ImageRecCard({
               Independent rating: people’s votes (Artificial Analysis image arena) {model.arena}
             </p>
           )}
-          {!runsInApp(model) && <p className="muted">Can’t run in the app yet: its tab makes placeholder images.</p>}
+          {!isRunnable(model) && <p className="muted">Can’t run in the app yet: its tab makes placeholder images.</p>}
         </div>
       )}
     </article>

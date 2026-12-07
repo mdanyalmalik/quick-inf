@@ -1,7 +1,7 @@
 import { isMobileDevice } from 'qi-runtime/device/mobile';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { artifactBytes, engineName, findModel } from 'qi-runtime/catalogue/models';
-import { findImageModel, imageModelBytes, runsInApp } from 'qi-runtime/catalogue/image-models';
+import { findImageModel, imageModelBytes, isRunnable } from 'qi-runtime/catalogue/image-models';
 import { findSpeechModel, speechModelBytes } from 'qi-runtime/catalogue/speech-models';
 import { asrModelBytes, findAsrModel } from 'qi-runtime/catalogue/asr-models';
 import { getRuntimeClient } from '../../runtime-client';
@@ -70,7 +70,7 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
     };
   }, [modelId]);
 
-  if (!model && !(imageModel && runsInApp(imageModel)) && !speechModel && !asrModel) return null;
+  if (!model && !(imageModel && isRunnable(imageModel)) && !speechModel && !asrModel) return null;
   const name = model?.name ?? imageModel?.name ?? speechModel?.name ?? asrModel!.name;
   const license = imageModel?.license ?? speechModel?.license ?? asrModel?.license;
 
@@ -78,7 +78,7 @@ export function ModelLoadPanel({ modelId, showReady = false }: ModelLoadPanelPro
   const load = () => {
     // Failures arrive through the runtime status.
     void loadOptionsFor(modelId)
-      .then((options) => client.load(modelId, options ? { options } : {}))
+      .then((options) => client.load(modelId, options ? { pipelineOptions: options } : {}))
       .catch(() => {});
   };
   const advanced = imageModel && hasAdvancedOptions(imageModel) ? imageModel : null;

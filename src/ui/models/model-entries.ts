@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { artifactBytes, catalogue, type ModelSpec } from 'qi-runtime/catalogue/models';
-import { IMAGE_MODELS, imageModelBytes, runsInApp, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
+import { IMAGE_MODELS, imageModelBytes, isRunnable, type ImageModelSpec } from 'qi-runtime/catalogue/image-models';
 import { SPEECH_MODELS, speechModelBytes, type SpeechModelSpec } from 'qi-runtime/catalogue/speech-models';
 import { ASR_MODELS, asrModelBytes, type AsrModelSpec } from 'qi-runtime/catalogue/asr-models';
 import type { StorageReport } from 'qi-runtime/runtime/worker/protocol';
@@ -31,7 +31,7 @@ function toModelEntry(spec: ModelSpec, storage: StorageReport): ModelEntry {
 }
 
 function toImageEntry(spec: ImageModelSpec, storage: StorageReport): ModelEntry {
-  const runs = runsInApp(spec);
+  const runs = isRunnable(spec);
   const saved = (storage.models[spec.id]?.completeArtifacts.length ?? 0) > 0;
   return {
     id: spec.id,
