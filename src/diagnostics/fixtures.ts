@@ -1,11 +1,21 @@
 // Reference fixtures from qi-runtime's tools/reference/make_fixtures.py, by catalogue model, for the
 // diagnostics pages (development only; not part of the app build).
 
-import type smollm2Tok from 'qi-runtime/tokenizer/__fixtures__/smollm2-tokenizer.json';
-import type smollm2Ref from 'qi-runtime/runtime/__fixtures__/smollm2-q4f16-reference.json';
+import type { ChatTurn } from 'qi-runtime/runtime/contract';
 
-export type TokenizerFixtures = typeof smollm2Tok;
-export type ReferenceFixtures = typeof smollm2Ref;
+// Their shapes, declared here: the fixtures live in qi-runtime's repository, not in its published package.
+export interface TokenizerFixtures {
+  source: { repo: string; revision: string; tokenizers: string };
+  templateKwargs: Record<string, unknown>;
+  text: { text: string; ids: number[] }[];
+  chat: { messages: ChatTurn[]; rendered: string; ids: number[] }[];
+  decode: { ids: number[]; text: string; textSkipSpecial: string }[];
+}
+
+export interface ReferenceFixtures {
+  source: { repo: string; revision: string; artifact: string; onnxruntime: string; provider: string; topK: number; graph: Record<string, unknown> };
+  cases: { messages: ChatTurn[]; promptIds: number[]; greedyIds: number[]; greedyText: string; topK: { ids: number[]; logits: number[] }[] }[];
+}
 
 const TOKENIZERS = import.meta.glob<TokenizerFixtures>('../tokenizer/__fixtures__/*-tokenizer.json', { eager: true, import: 'default' });
 const REFERENCES = import.meta.glob<ReferenceFixtures>('../runtime/__fixtures__/*-reference.json', { eager: true, import: 'default' });
