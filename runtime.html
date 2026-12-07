@@ -48,6 +48,7 @@
             "description": "A TypeScript library for running AI models in web browsers and browser extensions on WebGPU or the CPU: chat language models, speech recognition (Whisper, Moonshine, Parakeet, Qwen3-ASR), text to speech and image generation, with SHA-256-verified resumable downloads, origin-private storage, a worker with cancellation and crash recovery, and its own ONNX Runtime Web build with faster WebGPU kernels.",
             "url": "https://quickinf.com/runtime",
             "codeRepository": "https://github.com/mdanyalmalik/qi-runtime",
+            "downloadUrl": "https://www.npmjs.com/package/qi-runtime",
             "programmingLanguage": ["TypeScript", "JavaScript"],
             "runtimePlatform": ["Web browser", "WebGPU", "WebAssembly", "Chrome extension (Manifest V3)"],
             "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
@@ -488,11 +489,11 @@
 
       <h2 id="quick-start">Quick start</h2>
       <p>
-        Build the package from the repository (<code>npm install &amp;&amp; npm run pack:tarball</code>), install the
-        tarball, and copy the runtime's files where your site serves static files:
+        Install it from npm. With a bundler, import <code>qi-runtime</code>; without one, copy the runtime's files where
+        your site serves static files:
       </p>
-      <pre><code>npm install ./qi-runtime-0.0.0.tgz
-npx qi-runtime copy-assets public/qi-runtime</code></pre>
+      <pre><code>npm install qi-runtime
+npx qi-runtime copy-assets public/qi-runtime   # no bundler only</code></pre>
       <p>Transcribe a WAV file with Whisper, entirely in the page:</p>
       <pre><code>&lt;script type="module"&gt;
   import { RuntimeClient, decodeWav, toMono, resample } from './qi-runtime/index.js';
@@ -511,11 +512,10 @@ npx qi-runtime copy-assets public/qi-runtime</code></pre>
 const client = new RuntimeClient();
 await client.load('qwen3-0.6b');
 const reply = client.generate(
-  { turns: [{ role: 'user', content: 'Explain WebGPU in one sentence.' }],
-    options: { maxNewTokens: 128, temperature: 0.7, topP: 0.9, repetitionPenalty: 1.1, repetitionWindow: 64, contextTokens: 4096 } },
+  { turns: [{ role: 'user', content: 'Explain WebGPU in one sentence.' }], options: { maxNewTokens: 128 } }, // the rest: the model's defaults
   (text) =&gt; output.append(text),
 );
-await reply.result; // reply.cancel() stops it</code></pre>
+const { text, finishReason } = await reply.result; // reply.cancel() stops it ('cancelled', the text so far)</code></pre>
       <p>
         Speech and images work the same way: <code>client.generateSpeech({ text, settings }, onAudio)</code> and
         <code>client.generateImage({ prompt, settings }, onStep)</code>. All of them are
