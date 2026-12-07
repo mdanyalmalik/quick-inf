@@ -96,6 +96,10 @@ const TEXT: Record<RuntimeErrorCode, ErrorText> = {
     title: 'The LoRA adapter doesn’t fit this model',
     hint: 'It may be for another model, or not a LoRA file. Remove it or turn it off under Advanced, then load again.',
   },
+  'invalid-request': {
+    title: 'The request was invalid',
+    hint: 'A setting is missing or out of range, named in the message. Reload the page; if it happens again, it’s a bug.',
+  },
   'accelerator-unavailable': {
     title: 'This browser can’t run models with WebNN here',
     hint: 'Choose Automatic or WebGPU under Advanced, then load again.',
