@@ -56,6 +56,12 @@ export function AdvancedOptions({ spec, loaded }: { spec: ImageModelSpec; loaded
           ? 'WebNN (OpenVINO on Intel GPUs and NPUs) isn’t available in this browser. In Chrome or Edge it can be turned on at chrome://flags/#web-machine-learning-neural-network.'
           : `${recommended ? 'This device has an Intel GPU: WebNN · GPU runs the model with OpenVINO, often faster than WebGPU here. ' : ''}WebNN runs the model through the system’s own AI libraries (on Windows, OpenVINO on Intel GPUs and NPUs, DirectML elsewhere). It prepares the model again for each image size, so the first image at a size is slower; parts it can’t run go to the CPU, which is slow.`}
       </span>
+      {webnn && accelerator !== 'auto' && spec.precision?.startsWith('q4') && (
+        <span className="load-panel__note load-panel__warning">
+          {spec.name}’s weights are 4-bit. Some WebNN backends expand them to full precision, which can need several
+          times more memory (on macOS it does); if the device slows down or the tab closes, choose WebGPU.
+        </span>
+      )}
       {spec.lora && (
         <div className="load-panel__adapters">
           <span>LoRA adapters</span>
