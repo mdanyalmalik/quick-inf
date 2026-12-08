@@ -1,6 +1,8 @@
 // Development: speech recognition bench. Loads ?model= and transcribes the clips of ?split= (written to the dev
 // server's model cache by qi-runtime's tools/export/asr_eval.py clips), ?count= of them, in ?language= (default en;
-// 'auto' detects). Results in window.__bench (bench.mjs --page asr-bench); asr_eval.py score turns them into a WER.
+// 'auto' detects). ?mode= passes pipelineOptions.transcriptMode (Cohere Transcribe: verbatim or clean); ?join=N
+// transcribes every N clips as one recording (long audio: windowing and joining); ?sim=no-webgpu runs on the CPU.
+// Results in window.__bench (bench.mjs --page asr-bench); asr_eval.py score turns them into a WER.
 
 import { findAsrModel } from 'qi-runtime/catalogue/asr-models';
 import { getRuntimeClient } from '../runtime-client';
@@ -10,6 +12,8 @@ const modelId = params.get('model') ?? 'whisper-tiny';
 const split = params.get('split') ?? 'librispeech_dummy';
 const count = Number(params.get('count') ?? 1e9);
 const language = params.get('language') ?? 'en';
+const mode = params.get('mode');
+const join = Number(params.get('join') ?? 1);
 
 const state: { done: boolean; error?: string; log: string[]; results: Record<string, unknown> } = { done: false, log: [], results: {} };
 (window as unknown as { __bench: typeof state }).__bench = state;
@@ -42,13 +46,18 @@ async function run(): Promise<void> {
   const base = `/__models/asr-eval/${split}/`;
   const manifest = ((await (await fetch(base + 'manifest.json')).json()) as { file: string; text: string }[]).slice(0, count);
   const clips: unknown[] = [];
-  for (const clip of manifest) {
-    const audio = readWav(await (await fetch(base + clip.file)).arrayBuffer());
+  for (let i = 0; i < manifest.length; i += join) {
+    const group = manifest.slice(i, i + join);
+    const parts = await Promise.all(group.map(async (clip) => readWav(await (await fetch(base + clip.file)).arrayBuffer())));
+    const audio = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+    parts.reduce((at, p) => (audio.set(p, at), at + p.length), 0);
+    const file = group.map((c) => c.file).join('+');
+    const reference = group.map((c) => c.text).join(' ');
     const t = performance.now();
-    const r = await client.transcribe({ audio, language }).result;
+    const r = await client.transcribe({ audio, language, ...(mode ? { pipelineOptions: { transcriptMode: mode } } : {}) }).result;
     const ms = performance.now() - t;
-    clips.push({ file: clip.file, reference: clip.text, text: r.text, language: r.language, seconds: r.seconds, ms, timings: r.timings });
-    log(`${clip.file} ${r.seconds.toFixed(1)} s in ${Math.round(ms)} ms: ${r.text}`);
+    clips.push({ file, reference, text: r.text, language: r.language, seconds: r.seconds, ms, timings: r.timings });
+    log(`${file} ${r.seconds.toFixed(1)} s in ${Math.round(ms)} ms: ${r.text}`);
   }
   state.results.clips = clips;
 }

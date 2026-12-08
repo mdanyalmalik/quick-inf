@@ -21,7 +21,8 @@
   RuntimeClient } from 'qi-runtime'`; no bundler: `npx qi-runtime copy-assets public/qi-runtime` and import
   `./qi-runtime/index.js`. Nothing else to install or configure.
 - `const client = new RuntimeClient(); await client.load('whisper-tiny');`
-  `client.transcribe({ audio, language: 'en' }, onText)`; chat: `client.load('qwen3-0.6b')`,
+  `client.transcribe({ audio, language: 'en' }, onText)` (14 speech models: Whisper, Cohere Transcribe 2, Moonshine,
+  Parakeet, Qwen3-ASR); chat: `client.load('qwen3-0.6b')`,
   `client.generate({ turns, options? }, onText)` (options override the model's defaults); speech: `client.generateSpeech({ text, settings }, onAudio)`; images:
   `client.generateImage({ prompt, settings }, onStep)`. All return `{ result, cancel }`.
 - Helpers: `decodeWav`, `encodeWav`, `toMono`, `resample`, `startMicrophone`, `LiveTranscriber`.
